@@ -364,7 +364,7 @@ class Workbench(ttk.Frame):
                           command=lambda n=i: self.navigate(n))
             b.grid(row=5+i+(1 if i>=3 else 0), column=0, sticky="ew", padx=9, pady=2)
             b.bind("<Return>", lambda e: e.widget.invoke())
-            self.root.bind(f"<Alt-Key-{i+1}>", lambda e, n=i: self.navigate(n), add="+")
+            self.root.bind(f"<Alt-Key-{i+1}>", lambda e, n=i: "break" if self.home.visible else self.navigate(n), add="+")
             self.nav.append(b)
         self.advanced_nav_open=False
         self.advanced_nav_button=tk.Button(rail,text="高级工具  ▸",anchor="w",font=self.small,bg=white,fg=muted,
@@ -1339,7 +1339,7 @@ class Workbench(ttk.Frame):
 
     def mcp_public(self):
         from . import mcp_adapter
-        self.mcp_display({"instructions":"示例仅供用户自行配置可信 Host；不执行、无外发",
+        self.mcp_display({"instructions":"可信 Host 需使用已安装本包和 MCP 的解释器；仅源码时须将工作目录设为可信源码根目录。示例不执行、无外发",
                           "host_example":{"command":sys.executable,"args":["-B","-X","utf8","-m","lztcore","mcp","serve"]},
                           "public_catalog":mcp_adapter.site_catalog()})
 
@@ -1349,7 +1349,7 @@ class Workbench(ttk.Frame):
         mcp_adapter.task(mcp_adapter.project(p.parent,p.name),matter)
         if not messagebox.askyesno("事项白名单示例","仅生成本机示例，不会启动或写入 Host。可信 Host 如被启动，可读取此事项审核/队列/材料数量（包括项目位置配置）；请确认允许。"):
             return
-        self.mcp_display({"instructions":"本机示例；路径和事项 ID 可能敏感。仅自行配置已授权可信 Host；本产品不会启动它。",
+        self.mcp_display({"instructions":"本机示例；路径和事项 ID 可能敏感。需使用已安装本包和 MCP 的解释器；仅源码时须将工作目录设为可信源码根目录。仅自行配置已授权可信 Host；本产品不会启动它。",
                           "host_example":{"command":sys.executable,"args":["-B","-X","utf8","-m","lztcore","mcp","serve","--root",str(p.parent),"--project",p.name,"--allow-matter",matter]}})
 
     def mcp_file(self,title):

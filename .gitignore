@@ -187,12 +187,15 @@
 
 !/ci/offline_core.py
 
-!/draft/
 
-!/draft/CONTRIBUTING.md
 
-!/draft/LICENSE-PROPOSED.txt
 
-!/draft/NOTICE-PROPOSED.md
 
-!/draft/SECURITY.md
+
+!/LICENSE
+!/NOTICE
+!/THIRD_PARTY_NOTICES.md
+!/SECURITY.md
+!/CONTRIBUTING.md
+
+!/DOWNLOAD.md

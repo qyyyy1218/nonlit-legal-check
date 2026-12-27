@@ -17,6 +17,14 @@ except ImportError:
 BASE=Path(__file__).resolve().parent.parent
 
 class ProductMCPTests(TestCase):
+    def test_sdk_diagnostic_matches_launch_gate(self):
+        from unittest.mock import patch
+        from lztcore import doctor
+        for version in ("1.28", "1.27.2", "1.28.0", "1.28.0rc1", "2.0.0"):
+            with patch.object(doctor.import_util, "find_spec", return_value=object()), patch.object(doctor.metadata, "version", return_value=version):
+                result = doctor.package_status("mcp", "mcp", (1,27,2), (2,))
+                self.assertEqual(result["state"] == "PRESENT_VERSION_OK_UNTESTED", mcp_adapter.sdk_compatible(version))
+
     def test_pinned_site_catalog_and_sdk_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)

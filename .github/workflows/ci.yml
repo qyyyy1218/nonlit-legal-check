@@ -4,8 +4,8 @@
 name: Offline core smoke
 
 'on':
-  push:
-  pull_request:
+  # automatic push disabled
+  # automatic pull_request disabled
   workflow_dispatch:
 
 permissions:

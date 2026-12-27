@@ -61,6 +61,9 @@ def package_status(module,dist,lower,upper):
         parsed=version_tuple(version)
         if parsed is None:state="VERSION_UNCERTAIN"
         elif (lower and compare(parsed,lower)<0) or (upper and compare(parsed,upper)>=0):state="VERSION_OUT_OF_RANGE"
+        elif module == "mcp":
+            from .mcp_adapter import sdk_compatible
+            state = "PRESENT_VERSION_OK_UNTESTED" if sdk_compatible(version) else "VERSION_UNCERTAIN"
         else:state="PRESENT_VERSION_OK_UNTESTED"
     else:state="PRESENT_VERSION_UNPINNED_UNTESTED"
     constraint=(", ".join(x for x in (">="+".".join(map(str,lower)) if lower else "","<"+".".join(map(str,upper)) if upper else "") if x) or None)
