@@ -1,0 +1,58 @@
+{
+  "binding": {
+    "matter_id": "M01",
+    "subject_id": "I01",
+    "name": "虚构甲发行人",
+    "category": "行政许可",
+    "start_date": "2024-01-01",
+    "end_date": "2025-12-31",
+    "site": "demo.example.org",
+    "run_id": "R01"
+  },
+  "state": "results",
+  "total": 2,
+  "page_size": 1,
+  "page_count": 2,
+  "pages": [
+    {
+      "number": 1,
+      "url": "https://demo.example.org/results",
+      "captured_at": "2026-12-27T12:30:01+08:00",
+      "records": [
+        {
+          "id": "P01",
+          "name": "虚构甲发行人",
+          "category": "行政许可",
+          "date": "2024-01-01"
+        }
+      ],
+      "files": [
+        {
+          "name": "p1.txt",
+          "bytes": 164,
+          "sha256": "782366cc6b032b7e914f8e7c0afc54ffee256d225bfb9f15583f96dd74d54ef2"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "url": "https://demo.example.org/results",
+      "captured_at": "2026-12-27T12:30:02+08:00",
+      "records": [
+        {
+          "id": "P02",
+          "name": "虚构甲发行人",
+          "category": "行政许可",
+          "date": "2025-12-31"
+        }
+      ],
+      "files": [
+        {
+          "name": "p2.txt",
+          "bytes": 164,
+          "sha256": "f078afaf03f42c70c1c19136e5c650cb6df48ba7112feb26b7ec4932b30190c0"
+        }
+      ]
+    }
+  ]
+}

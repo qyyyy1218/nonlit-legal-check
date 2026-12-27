@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lzt-review-core"
+version = "0.1.0a10"
+description = "Local non-litigation review workbench - internal evaluation only"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+classifiers = ["Private :: Do Not Upload"]
+
+[project.optional-dependencies]
+workpaper = ["openpyxl>=3.1,<4", "pypdf>=5", "Pillow>=10"]
+mcp = ["mcp>=1.27.2,<2"]
+excel = ["openpyxl>=3.1,<4"]
+template = ["openpyxl>=3.1,<4", "defusedxml>=0.7.1,<1"]
+office = ["python-docx>=1.2,<2", "openpyxl>=3.1,<4"]
+
+[project.scripts]
+lzt-review = "lztcore.__main__:main"
+
+[tool.setuptools]
+packages = ["lztcore"]
+
+[tool.setuptools.package-data]
+lztcore = ["scope.json", "site_catalog.json"]
+

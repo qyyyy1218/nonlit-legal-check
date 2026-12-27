@@ -1,0 +1,538 @@
+{
+  "schema": "dot-r29-catalog-1",
+  "as_of": "2026-12-27",
+  "mode": "manual_reference_only",
+  "sources": {
+    "S0": {
+      "url": "https://xycy.chaoyang.gov.cn/credit-portal/article/detail/118",
+      "title": "朝阳信用：信用中国报告下载说明",
+      "read": "INDEX_ONLY_OPEN_TOOL_ERROR"
+    },
+    "S1": {
+      "url": "https://invest.beijing.gov.cn/sy/zt/qyrx/202502/t20250212_4008898.html",
+      "title": "北京投资促进服务局：企业信用问答（2025-02-12，口径审定于2024-12）",
+      "read": "WEB_TEXT_AND_INDEX"
+    },
+    "S2": {
+      "url": "https://www.court.gov.cn/zixun/xiangqing/6568.html",
+      "title": "最高法院：执行信息公开查询指南（2014）",
+      "read": "WEB_TEXT_AND_INDEX"
+    },
+    "S3": {
+      "url": "https://www.csrc.gov.cn/csrc/c101928/c7595378/content.shtml",
+      "title": "证监会：行政处罚原文栏目路径示例",
+      "read": "INDEX_ONLY"
+    },
+    "S4": {
+      "url": "https://fw.scjgj.sh.gov.cn/shaic/consult%21viewDetail.action?cid=2c984b7a994b654301999893986c0128",
+      "title": "上海市监局：行政处罚文书查询答复（2025-10-09）",
+      "read": "INDEX_ONLY"
+    },
+    "S5": {
+      "url": "https://scjgj.beijing.gov.cn/zwxx/xzxkxzcfsgs/xzcf/",
+      "title": "北京市监局：行政处罚查询提示",
+      "read": "INDEX_ONLY"
+    },
+    "S6": {
+      "url": "https://credit.ankang.gov.cn/publicity/gsxx_xxgs/info_precast_pub_xzxk.html",
+      "title": "信用安康：行政许可筛选",
+      "read": "WEB_TEXT_AND_INDEX"
+    },
+    "S7": {
+      "url": "https://credit.ankang.gov.cn/publicity/gsxx_xxgs/info_precast_pub_xzcf.html",
+      "title": "信用安康：行政处罚筛选",
+      "read": "INDEX_ONLY_OPEN_TOOL_ERROR"
+    },
+    "S8": {
+      "url": "https://credit.zhanjiang.gov.cn/creditPublic/xzxk.html",
+      "title": "信用湛江：行政许可提示",
+      "read": "WEB_TEXT_AND_INDEX"
+    },
+    "S9": {
+      "url": "https://jswx.gov.cn/dongtai/yaowen/202111/t20211129_107158.shtml",
+      "title": "江苏网信网：2021年实名制报道，非现行规则",
+      "read": "INDEX_ONLY"
+    },
+    "S10": {
+      "url": "https://www.csrc.gov.cn/jiangxi/c104178/zfxxgk_zdgk.shtml?channelid=97691c60bc9a4b96af8b79df53b13b74",
+      "title": "江西证监局：政府信息公开目录",
+      "read": "INDEX_ONLY"
+    },
+    "S11": {
+      "url": "https://www.xinyuan.gov.cn/xinyuan/c113991/202505/8d890216f2754741a58a0a4126ff5af3.shtml",
+      "title": "新源县政府：企业基础信息与信用报告问答",
+      "read": "INDEX_ONLY_OPEN_TOOL_ERROR"
+    },
+    "S12": {
+      "url": "https://www.csrc.gov.cn/csrc/c100028/c1002015/content.shtml",
+      "title": "证监会：失信平台上线说明（历史）",
+      "read": "INDEX_ONLY"
+    },
+    "S13": {
+      "url": "https://www.court.gov.cn/shenpan/xiangqing/101002.html",
+      "title": "最高法院：执行网改版说明（2018）",
+      "read": "INDEX_ONLY"
+    },
+    "W1": {
+      "url": "https://wuxicredit.wuxi.gov.cn/shfrzxxybg/index.shtml",
+      "title": "无锡专项信用报告公开入口",
+      "read": "PUBLIC_GUIDE"
+    },
+    "W2": {
+      "url": "https://wuxicredit.wuxi.gov.cn/doc/2025/11/12/4681171.shtml",
+      "title": "无锡2025修订通知",
+      "read": "PUBLIC_GUIDE"
+    },
+    "SH1": {
+      "url": "https://www.shanghai.gov.cn/gwk/search/content/cbdd2445033b4be298a848d115ba46e4",
+      "title": "上海官方指南",
+      "read": "PUBLIC_GUIDE"
+    },
+    "SH2": {
+      "url": "https://zwdt.sh.gov.cn/govPortals/bsfw/item/23a83006-d8a6-4ec6-9a90-0931ab65273b",
+      "title": "一网通办事项",
+      "read": "PUBLIC_GUIDE"
+    },
+    "N1": {
+      "url": "https://app.gjzwfw.gov.cn/jmopen/webapp/html5/fgwxyxxpc/index.html",
+      "title": "国家政务服务平台公共信用信息查询",
+      "read": "PUBLIC_FORM_CAPTCHA_OBSERVED_NO_SUBMISSION"
+    }
+  },
+  "sites": [
+    {
+      "id": "credit_china",
+      "name": "信用中国",
+      "url": "https://www.creditchina.gov.cn/",
+      "gate": "HOLD_403",
+      "auth": "曾有403；人机验证有历史提示，是否强制账户未核",
+      "inputs": [
+        "名称",
+        "统一社会信用代码"
+      ],
+      "check": [
+        "代码",
+        "报告日期",
+        "决定机关与文号",
+        "修复及公示状态"
+      ],
+      "pending": "普通报告不能替代授权专项报告；报告下载权限和历史范围未核",
+      "flow": "信用信息→主体详情→下载普通信用报告，单列许可与处罚",
+      "sources": [
+        "S0",
+        "S11"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "gsxt",
+      "name": "国家企业信用信息公示系统",
+      "url": "https://www.gsxt.gov.cn/",
+      "gate": "HOLD_521",
+      "auth": "旧报道区分基础和实名详情；521不能诊断为未登录",
+      "inputs": [
+        "企业名称",
+        "统一社会信用代码",
+        "注册号"
+      ],
+      "check": [
+        "存续状态",
+        "年报年度",
+        "公示来源",
+        "变更日期"
+      ],
+      "pending": "当前实名门槛、验证码、监管栏目和分页待核",
+      "flow": "首页择一检索→核主体→分看登记、年报及实际开放的监管栏目",
+      "sources": [
+        "S1",
+        "S9"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "exec_debtor",
+      "name": "执行信息公开·被执行人",
+      "url": "https://zxgk.court.gov.cn/gkw/html/zhixing/index.html",
+      "gate": "HOLD_CAPTCHA",
+      "auth": "旧实测提交后出现安全验证；之后登录未知",
+      "inputs": [
+        "被执行人名称",
+        "组织机构代码",
+        "执行法院范围"
+      ],
+      "check": [
+        "法院",
+        "案号",
+        "立案时间",
+        "执行标的",
+        "状态"
+      ],
+      "pending": "统一代码是否被接受、结果及保存许可未核；旧指南不覆盖实际输入要求",
+      "flow": "完整填写企业标识并选法院→本人验证→逐案核对",
+      "sources": [
+        "S2",
+        "S13"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "exec_dishonest",
+      "name": "执行信息公开·失信被执行人",
+      "url": "https://zxgk.court.gov.cn/",
+      "gate": "HOLD_SITE",
+      "auth": "同站已触发验证，本栏目独立要求未核；当事人流程查询另需本人登录",
+      "inputs": [
+        "名称（旧指南）"
+      ],
+      "check": [
+        "纳入时间",
+        "履行情况",
+        "法院",
+        "执行依据"
+      ],
+      "pending": "当前输入及展示未核，人员与公司不可混同，终本不能证明债务已清",
+      "flow": "从首页单独选择失信被执行人；不得用被执行人列表推定",
+      "sources": [
+        "S13",
+        "S2"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "exec_limit",
+      "name": "执行信息公开·限制消费",
+      "url": "https://zxgk.court.gov.cn/",
+      "gate": "HOLD_SITE",
+      "auth": "同站已触发验证，本栏目独立要求未核；当事人流程查询另需本人登录",
+      "inputs": [],
+      "check": [
+        "限制对象",
+        "法院",
+        "案号",
+        "解除情况"
+      ],
+      "pending": "当前输入及展示未核，人员与公司不可混同，终本不能证明债务已清",
+      "flow": "从首页单独选择限制消费；不得用被执行人列表推定",
+      "sources": [
+        "S13"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "exec_terminated",
+      "name": "执行信息公开·终结本次执行",
+      "url": "https://zxgk.court.gov.cn/",
+      "gate": "HOLD_SITE",
+      "auth": "同站已触发验证，本栏目独立要求未核；当事人流程查询另需本人登录",
+      "inputs": [],
+      "check": [
+        "案号",
+        "终本日期",
+        "恢复情况"
+      ],
+      "pending": "当前输入及展示未核，人员与公司不可混同，终本不能证明债务已清",
+      "flow": "从首页单独选择终结本次执行；不得用被执行人列表推定",
+      "sources": [
+        "S13"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "csrc_penalty",
+      "name": "证监会及派出机构·行政处罚",
+      "url": "https://www.csrc.gov.cn/csrc/zwxx/index.shtml",
+      "gate": "REVIEW_ONLY",
+      "auth": "历史单篇可读，不代表检索开放；甘肃既拒文书不重试",
+      "inputs": [],
+      "check": [
+        "当事人而非提及者",
+        "机关",
+        "文号",
+        "落款日期",
+        "处罚主文"
+      ],
+      "pending": "总部和各局检索字段、分页、公开范围未核，单篇非全量",
+      "flow": "政府信息公开→主动公开→按主题→行政执法→行政处罚；分局分别核原文",
+      "sources": [
+        "S3",
+        "S10"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "csrc_credit",
+      "name": "证券期货市场失信记录查询平台",
+      "url": "https://neris.csrc.gov.cn/shixinchaxun/",
+      "gate": "REVIEW_ONLY",
+      "auth": "历史公开说明，现行账户和验证未知",
+      "inputs": [
+        "名称（历史）",
+        "组织机构代码（历史）"
+      ],
+      "check": [
+        "处理时间",
+        "机构",
+        "类别",
+        "效力期"
+      ],
+      "pending": "现行入口、输入组合及历史移出范围待核",
+      "flow": "经证监会官网进入平台→辨别机构→按处理类型追溯原决定",
+      "sources": [
+        "S12"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "samr_penalty",
+      "name": "中国市场监管行政处罚文书网",
+      "url": "https://cfws.samr.gov.cn/",
+      "gate": "HOLD_403",
+      "auth": "历史拒绝，登录要求未知",
+      "inputs": [],
+      "check": [
+        "当事人",
+        "文号",
+        "决定机关",
+        "处罚内容"
+      ],
+      "pending": "全国表单字段未核；地方输入提示不可套用，咨询人所称时间截点不采信",
+      "flow": "获准后仅按页面实际字段定位决定书，另向作出处罚的机关核实",
+      "sources": [
+        "S4"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "bj_samr",
+      "name": "北京市监·行政处罚",
+      "url": "https://scjgj.beijing.gov.cn/zwxx/xzxkxzcfsgs/xzcf/",
+      "gate": "HOLD_403",
+      "auth": "历史拒绝，当前验证未知",
+      "inputs": [
+        "完整行政处罚决定书文号",
+        "完整行政相对人名称"
+      ],
+      "check": [
+        "相对人",
+        "文号",
+        "决定日"
+      ],
+      "pending": "仅索引提示，未确认结果列与下载",
+      "flow": "按提示选一完整值→核原决定",
+      "sources": [
+        "S5"
+      ],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "bj_corporate",
+      "name": "北京市企业信用信息网·企业上市合法合规信息查询",
+      "url": null,
+      "gate": "HOLD_CORPORATE",
+      "auth": "官方说明要求法人登录，需企业授权经办人本人办理",
+      "inputs": [],
+      "check": [
+        "授权主体",
+        "申请范围",
+        "期间",
+        "回执及正式报告"
+      ],
+      "pending": "当前链接及所需材料未核；不是普通公众查询或代办授权",
+      "flow": "由官方导航确认当前入口→右上角登录→法人登录→按提示申请",
+      "sources": [
+        "S1"
+      ],
+      "historical_observation_not_packaged": false,
+      "auto_run": false
+    },
+    {
+      "id": "ak_penalty",
+      "name": "信用安康·行政处罚",
+      "url": "https://credit.ankang.gov.cn/publicity/gsxx_xxgs/info_precast_pub_xzcf.html",
+      "gate": "HOLD_SOURCE",
+      "auth": "处罚页读取工具失败，同域暂停；许可页有登录链接不证明强制登录",
+      "inputs": [
+        "企业名称",
+        "统一社会信用代码"
+      ],
+      "check": [
+        "相对人",
+        "代码",
+        "决定书文号",
+        "罚款金额（万元）"
+      ],
+      "pending": "字段源自索引；必填组合、分页及详情未核；初始空表非零结果",
+      "flow": "信息公示→对应栏目→条件筛选→核代码及详情",
+      "sources": [
+        "S7"
+      ],
+      "historical_observation_not_packaged": false,
+      "auto_run": false
+    },
+    {
+      "id": "ak_license",
+      "name": "信用安康·行政许可",
+      "url": "https://credit.ankang.gov.cn/publicity/gsxx_xxgs/info_precast_pub_xzxk.html",
+      "gate": "HOLD_SOURCE",
+      "auth": "处罚页读取工具失败，同域暂停；许可页有登录链接不证明强制登录",
+      "inputs": [
+        "企业名称",
+        "统一社会信用代码"
+      ],
+      "check": [
+        "相对人",
+        "代码",
+        "决定文书号",
+        "许可类别",
+        "有效期起止",
+        "状态"
+      ],
+      "pending": "字段源自索引；必填组合、分页及详情未核；初始空表非零结果",
+      "flow": "信息公示→对应栏目→条件筛选→核代码及详情",
+      "sources": [
+        "S6",
+        "S7"
+      ],
+      "historical_observation_not_packaged": false,
+      "auto_run": false
+    },
+    {
+      "id": "zj_license",
+      "name": "信用湛江·行政许可",
+      "url": "https://credit.zhanjiang.gov.cn/creditPublic/xzxk.html",
+      "gate": "REVIEW_ONLY",
+      "auth": "模板含登录文本，不能据此判断登录态",
+      "inputs": [
+        "行政相对人名称",
+        "许可机关"
+      ],
+      "check": [
+        "许可决定文书号",
+        "机关",
+        "决定日期"
+      ],
+      "pending": "默认仅展示50条，并非精确查询上限；验证码、分页、详情未核",
+      "flow": "信用公示→行政许可→按名称精确筛选，核部门和地域",
+      "sources": [
+        "S8"
+      ],
+      "historical_observation_not_packaged": false,
+      "auto_run": false
+    },
+    {
+      "id": "sh_credit_penalty",
+      "name": "信用上海·行政处罚",
+      "url": "https://xyfw.fgw.sh.gov.cn/credit-front/doublepublic/dict_?type=oc",
+      "gate": "REVIEW_ONLY",
+      "auth": "历史公开首屏可读，实时门槛未知",
+      "inputs": [
+        "公司全称"
+      ],
+      "check": [
+        "主体",
+        "文号",
+        "总数",
+        "实际页码",
+        "公示限制"
+      ],
+      "pending": "旧记录展示上限200；强化版只验首屏20/41，不能与旧版拼接",
+      "flow": "双公示→处罚→核精确主体→逐页检查文号重复",
+      "sources": [],
+      "historical_observation_not_packaged": true,
+      "auto_run": false
+    },
+    {
+      "id": "wuxi_special",
+      "name": "无锡社会法人专项信用报告",
+      "url": "https://ggfw.wuxicredit.wuxi.gov.cn/",
+      "gate": "HOLD_CORPORATE",
+      "auth": "企业本人合法授权；实际入口仅读到加载壳，旧现场观察法人账号/电子营业执照，须在正常授权会话复验",
+      "inputs": [
+        "企业名称",
+        "统一社会信用代码",
+        "报告用途",
+        "时间",
+        "领域"
+      ],
+      "check": [
+        "企业身份",
+        "报告名称",
+        "时间、领域",
+        "原件/核验码"
+      ],
+      "pending": [
+        "真实登录",
+        "企业授权",
+        "生成/下载未实测"
+      ],
+      "sources": [
+        "W1",
+        "W2"
+      ],
+      "flow": "本人正常企业授权认证，核主体及报告范围，生成/等待、原件下载、核验",
+      "auto_run": false
+    },
+    {
+      "id": "sh_special",
+      "name": "上海专用信用报告",
+      "url": "https://credit.fgw.sh.gov.cn/",
+      "gate": "HOLD_CORPORATE",
+      "auth": "法人一证通或电子营业执照；企业云授权经办人；登录后流程未实测",
+      "inputs": [
+        "企业名称",
+        "统一社会信用代码",
+        "用途",
+        "时间",
+        "领域"
+      ],
+      "check": [
+        "企业身份",
+        "报告期与领域",
+        "原件/核验码"
+      ],
+      "pending": [
+        "真实登录",
+        "企业授权",
+        "下载未实测"
+      ],
+      "sources": [
+        "SH1",
+        "SH2"
+      ],
+      "flow": "本人正常企业授权认证，核主体及报告范围，生成/等待、原件下载、核验",
+      "auto_run": false
+    },
+    {
+      "id": "national_credit_service",
+      "name": "国家政务平台信用信息查询",
+      "url": "https://app.gjzwfw.gov.cn/jmopen/webapp/html5/fgwxyxxpc/index.html",
+      "gate": "HOLD_CAPTCHA",
+      "auth": "公开表单观察到公司名称、验证码及查询按钮，未提交；初始空白不表示查无",
+      "inputs": [
+        "企业名称",
+        "验证码由本人在原站输入"
+      ],
+      "flow": "本人正常完成验证；提交前核对条件，回收同次结果",
+      "check": [
+        "公司身份和统一代码",
+        "许可及处罚类别",
+        "分页、原件及覆盖"
+      ],
+      "pending": "未实际提交、未认证、未取结果及原件",
+      "sources": [
+        "N1"
+      ],
+      "auto_run": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "page": 1,
+  "record": {
+    "id": "P01",
+    "name": "虚构甲发行人",
+    "category": "行政许可",
+    "date": "2024-01-01"
+  }
+}

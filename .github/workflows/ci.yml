@@ -1,0 +1,37 @@
+# DRAFT ONLY: intended for an approved, sanitized source-repository root.
+# Copy the independently reviewed offline_core.py to ci/offline_core.py first.
+# Action refs are stable major-version conventions, not remotely resolved here.
+name: Offline core smoke
+
+'on':
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-core:
+    name: Core (${{ matrix.os }}, Python ${{ matrix.python }})
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        python: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out approved source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run explicit synthetic standard-library checks
+        run: python -S -B -X utf8 ci/offline_core.py

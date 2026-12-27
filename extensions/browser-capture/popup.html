@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>非诉网核助手｜当前页旁证</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><h1>非诉网核助手</h1><span class="badge">当前页 · 人工待复核</span></header>
+<p class="notice">在官网正常完成认证、查询后才使用。仅处理当前标签，不自动登录、查询、翻页；截图不是 PDF 原件。</p>
+<section>
+<h2>1. 绑定已批准任务</h2>
+<label for="expected">从本地交接目录选择本次 expected.json</label>
+<input id="expected" type="file" accept=".json,application/json">
+<dl id="binding" aria-live="polite"><dt>等待任务</dt><dd>未绑定，不读取当前网页</dd></dl>
+<p class="muted">本扩展仅检查任务文件形状并记录 SHA，无法独立确认本机审批状态；选择当前未过期的已核准运行。</p>
+<label class="check"><input type="checkbox" id="scope">我核实当前显示查询主体、类别、期间与上方任务一致；本人有权留存本页旁证。</label>
+</section>
+<section>
+<h2>2. 记录本次实际观察</h2>
+<label for="state">页面状态（人工观察，不等于法律核查）</label>
+<select id="state"><option value="unknown">未知／初始空白／尚未确认</option><option value="results">页面有结果</option><option value="partial">局部结果／只看到部分页</option><option value="explicit_zero">实际提交查询后明确显示零条</option><option value="error">非登录类错误／异常</option></select>
+<div class="grid"><label>本次页号<input id="page" inputmode="numeric" placeholder="未知留空"></label><label>页面显示总页数<input id="pages" inputmode="numeric" placeholder="未知留空"></label><label>页面显示总条数<input id="total" inputmode="numeric" placeholder="未知留空"></label></div>
+<label class="check"><input type="checkbox" id="zero">仅零条状态：我确实提交过查询，看到明确零命中；不是初始空白、扫描无文字、系统失败。</label>
+</section>
+<section>
+<h2>3. 本页候选旁证</h2>
+<p>如需选中表格，请先在网页上鼠标选中同一表格内的一段文字，再点击插件。只提取该表中有限可见单元格；预览后可选行与列。</p>
+<label class="check"><input type="checkbox" id="privacy">我已查看当前完整可见区域，不含登录表单、短信/图形验证码、密码、证件号或无关私密材料。仅限授权取证。</label>
+<div class="buttons"><button id="probe" disabled>预检当前页 / 读取选中表格</button><button id="capture" class="secondary" disabled>获取当前可见截图</button></div>
+<pre id="status" role="status" aria-live="polite">先选择已批准任务。</pre>
+<div id="table-area" hidden>
+<div class="buttons"><button id="select-all" class="secondary">选中所有显示行列</button><button id="clear-all" class="secondary">清空选择</button></div>
+<p class="muted">候选内容可能省略隐藏、折叠、屏外或明显敏感单元格。只导出你勾选的行与列。</p>
+<div id="columns"></div><div id="table-wrap"></div>
+<button id="make-tsv" class="secondary">生成可复制纯文本</button>
+<p class="muted">只将你勾选的行列按原顺序生成 Tab 分隔纯文本。按 intake 需要重新核对列序、文号、日期及主体，勿把候选值直接当作 Excel 公式导入。</p>
+<textarea id="tsv" rows="4" readonly hidden aria-label="选定候选行列纯文本"></textarea>
+</div>
+<div id="screen-area" hidden>
+<p class="muted">当前可见视口 PNG，图片不证明整个网页、全部分页或来源真实性。</p>
+<img id="preview" alt="候选当前可见截图">
+<label class="check"><input type="checkbox" id="screen-ok">我已检查截图预览，没有无关敏感内容；允许保存此候选截图。</label>
+<button id="save-png" class="secondary" disabled>下载候选 PNG</button>
+</div>
+</section>
+<section>
+<h2>4. 导出人工复核旁证</h2>
+<p class="muted">JSON 只作本机候选旁证，不是 result.json；保留你选择的表格元数据和候选截图 SHA（下载状态须本人检查）。在原项目 intake 手工复核和补录。</p>
+<div id="source-review-area" hidden><p id="source-preview" class="muted"></p><label class="check"><input type="checkbox" id="source-ok">我已检查上述去敏来源，知道路径或参数可能已省略；不据此确认来源真实性，同意仅保存本机待人工复核旁证。</label></div>
+<button id="save-json" disabled>下载候选 JSON</button>
+</section>
+<footer>无网络请求、后台扫描、扩展存储、账号读取。不安装到官方站点服务器。每页独立打开插件并确认任务，关闭弹窗即清除未下载候选。</footer>
+<script type="module" src="popup.js"></script></body></html>
