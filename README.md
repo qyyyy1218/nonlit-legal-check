@@ -2,7 +2,7 @@
 
 面向中国非诉律师的**本地优先网核工作台**。从 Excel 核查名单开始，整理拟查事项、办理记录、原始证据和工作底稿，让网核有条理、能追溯。
 
-[下载 Windows 源码 ZIP](https://github.com/qyyyy1218/nonlit-legal-check/archive/refs/heads/main.zip) · [安装与故障排查](docs/guide/download.md) · [第一次使用](docs/guide/start-here.md) · [Apache-2.0](LICENSE)
+[下载固定版本（Alpha）](https://github.com/qyyyy1218/nonlit-legal-check/releases/tag/v0.1.0a10) · [开发版 ZIP](https://github.com/qyyyy1218/nonlit-legal-check/archive/refs/heads/main.zip) · [安装与故障排查](docs/guide/download.md) · [第一次使用](docs/guide/start-here.md) · [Apache-2.0](LICENSE)
 
 > 当前为 **0.1.0a10 源码 Alpha**。Windows 已验收，需 Python 3.11+ 和 Tkinter；暂未提供独立 EXE 安装器。其他系统尚未独立验收。不是全站自动网核工具，不能代替律师复核。
 

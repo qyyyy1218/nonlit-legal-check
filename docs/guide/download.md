@@ -4,7 +4,7 @@
 
 ## 1. 下载
 
-- 点击 [下载 ZIP](https://github.com/qyyyy1218/nonlit-legal-check/archive/refs/heads/main.zip)，或在仓库首页选择绿色 **Code → Download ZIP**。
+- 推荐从 [v0.1.0a10 Alpha 发布页](https://github.com/qyyyy1218/nonlit-legal-check/releases/tag/v0.1.0a10) 选择 **Assets → Source code (zip)**，下载固定版本。也可从 [开发分支 ZIP](https://github.com/qyyyy1218/nonlit-legal-check/archive/refs/heads/main.zip) 或仓库首页绿色 **Code → Download ZIP** 获取最新开发版。
 - 如 Releases 中已有经维护者标注的正式版本，可从相应版本的 **Assets → Source code (zip)** 下载固定版本；开发分支 ZIP 会随代码更新。没有列出的独立安装包，请勿从陌生下载站下载。参阅 [GitHub 官方 ZIP 下载说明](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives)。
 
 ## 2. 解压、运行
