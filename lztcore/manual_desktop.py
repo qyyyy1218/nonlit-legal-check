@@ -1,5 +1,6 @@
 """Local single-document intake; no browsing, login, request or credential collection."""
 from __future__ import annotations
+from . import display
 from datetime import datetime,timezone
 from pathlib import Path
 import tkinter as tk
@@ -14,7 +15,7 @@ class ManualWindow:
     def __init__(self,parent,project,matter,on_change=None):
         self.project=project;self.matter=matter;self.on_change=on_change
         self.window=tk.Toplevel(parent);self.window.title("官网单篇公开候选 · 本机人工录入")
-        self.window.geometry("1060x860");self.window.minsize(900,740)
+        self.window.geometry(display.geometry(self.window, 1060, 860));display.minsize(self.window, 900, 740)
         self.status=tk.StringVar(self.window,"请先根据独立审核的官网文书核定预期；不启动浏览器，不发出任何请求。")
         self.binding=tk.StringVar(self.window);self.capture_id=tk.StringVar(self.window)
         self.approval_id=tk.StringVar(self.window);self.approval_site=tk.StringVar(self.window);self.approval_note=tk.StringVar(self.window)
@@ -30,23 +31,23 @@ class ManualWindow:
         self.synthetic.trace_add("write",lambda *_:self.consent.set(False))
         self.binding.trace_add("write",self.draft_binding_changed)
         self.observed["official_url"].trace_add("write",self.profile_url_changed)
-        outer=ttk.Frame(self.window,padding=12);outer.pack(fill="both",expand=True);outer.columnconfigure(0,weight=1);outer.rowconfigure(2,weight=1)
+        outer=ttk.Frame(self.window,padding=display.dp(12));outer.pack(fill="both",expand=True);outer.columnconfigure(0,weight=1);outer.rowconfigure(2,weight=1)
         task=workflow.snapshot(project)[matter]
         self.extended=task["subject"]["role"] in manual_public.NEW_CORPORATE
         self.task_scope=(task["subject"]["subject_id"],task["subject"]["name"],task["subject"]["role"],task["matter"]["matter"],task["matter"]["start_date"],task["matter"]["end_date"])
-        ttk.Label(outer,text="单篇公开材料人工核对 · "+matter+" / "+task["subject"]["name"],font=("Microsoft YaHei UI",15,"bold"),wraplength=990).grid(row=0,column=0,sticky="w")
+        ttk.Label(outer,text="单篇公开材料人工核对 · "+matter+" / "+task["subject"]["name"],font=("Microsoft YaHei UI",15,"bold"),wraplength=display.dp(990)).grid(row=0,column=0,sticky="w")
         ttk.Label(outer,text="单篇候选并非全站结果；截图/打印/清单均是旁证，官方原始PDF字节/身份/来源不由程序证明。",
-                  foreground="#9c3f22",wraplength=990).grid(row=1,column=0,sticky="w",pady=5)
+                  foreground="#9c3f22",wraplength=display.dp(990)).grid(row=1,column=0,sticky="w",pady=display.dp(5))
         self.tabs=ttk.Notebook(outer);self.tabs.grid(row=2,column=0,sticky="nsew")
-        first=ttk.Frame(self.tabs,padding=10);second=ttk.Frame(self.tabs,padding=10)
+        first=ttk.Frame(self.tabs,padding=display.dp(10));second=ttk.Frame(self.tabs,padding=display.dp(10))
         self.tabs.add(first,text="1 独立核准预期");self.tabs.add(second,text="2 实际文书与附件")
         self.build_expected(first);self.build_observed(second)
-        ttk.Label(outer,textvariable=self.status,foreground="#174b6a",wraplength=990).grid(row=3,column=0,sticky="we",pady=7)
+        ttk.Label(outer,textvariable=self.status,foreground="#174b6a",wraplength=display.dp(990)).grid(row=3,column=0,sticky="we",pady=display.dp(7))
     def field(self,parent,label,var,row,col=0,width=47):
-        ttk.Label(parent,text=label).grid(row=row,column=col,sticky="w",pady=3,padx=3)
-        ttk.Entry(parent,textvariable=var,width=width).grid(row=row,column=col+1,sticky="we",pady=3,padx=3)
+        ttk.Label(parent,text=label).grid(row=row,column=col,sticky="w",pady=display.dp(3),padx=display.dp(3))
+        ttk.Entry(parent,textvariable=var,width=width).grid(row=row,column=col+1,sticky="we",pady=display.dp(3),padx=display.dp(3))
     def button(self,parent,key,text,fn,row,col):
-        b=ttk.Button(parent,text=text,command=lambda:self.action(fn));b.grid(row=row,column=col,sticky="w",pady=4,padx=3);self.buttons[key]=b
+        b=ttk.Button(parent,text=text,command=lambda:self.action(fn));b.grid(row=row,column=col,sticky="w",pady=display.dp(4),padx=display.dp(3));self.buttons[key]=b
     def action(self,fn):
         try:fn()
         except manual_public.Refused as e:
@@ -55,16 +56,16 @@ class ManualWindow:
             self.consent.set(False);self.capture_consent.set(False);self.status.set("未完成：请核对本机输入、项目审核、源文件和候选状态。")
     def build_expected(self,f):
         f.columnconfigure(1,weight=1)
-        ttk.Label(f,text="预期字段依据独立审核，不能从未经核实的供应商/结果倒推。仅普通官方 HTTPS 单篇洁净 URL。").grid(row=0,column=0,columnspan=2,sticky="w",pady=6)
+        ttk.Label(f,text="预期字段依据独立审核，不能从未经核实的供应商/结果倒推。仅普通官方 HTTPS 单篇洁净 URL。").grid(row=0,column=0,columnspan=2,sticky="w",pady=display.dp(6))
         labels=[("official_host","官方主域（精确）"),("official_url","官方单篇URL"),("entity_identifier","独立核准统一代码"),("category","文书类别"),("document_no","文号"),("decision_date","决定日期 YYYY-MM-DD"),("source_verification_note","来源人工核对说明")]
         for i,(key,label) in enumerate(labels,1):self.field(f,label,self.expected[key],i)
         ttk.Label(f,text="独立身份来源").grid(row=8,column=0,sticky="w")
         ttk.Combobox(f,textvariable=self.expected["identity_source"],state="readonly",values=("official_register","business_license","reviewed_project_record")).grid(row=8,column=1,sticky="w")
         ttk.Checkbutton(f,text="仅已明确标记的隔离虚构项目可合成演练（真实业务勿选）",variable=self.synthetic).grid(row=9,column=0,columnspan=2,sticky="w")
-        ttk.Checkbutton(f,text="已人工核对真实主体、官方来源、期间、文号、事项及正常访问权限",variable=self.consent).grid(row=10,column=0,columnspan=2,sticky="w",pady=6)
+        ttk.Checkbutton(f,text="已人工核对真实主体、官方来源、期间、文号、事项及正常访问权限",variable=self.consent).grid(row=10,column=0,columnspan=2,sticky="w",pady=display.dp(6))
         self.button(f,"prepare","创建/核对独立预期绑定",self.prepare,11,0)
         self.field(f,"绑定 ID（可选已有）",self.binding,12)
-        ttk.Label(f,text="绑定完成后进入第2页，逐项填写实际观察字段；不会自动填成预期值，不自动打开网址。",foreground="#9c3f22").grid(row=13,column=0,columnspan=2,sticky="w",pady=6)
+        ttk.Label(f,text="绑定完成后进入第2页，逐项填写实际观察字段；不会自动填成预期值，不自动打开网址。",foreground="#9c3f22").grid(row=13,column=0,columnspan=2,sticky="w",pady=display.dp(6))
         if self.extended:
             ttk.Label(f,text="新增企业角色：先逐篇明确批准实际身份/文书及来源类型，再以批准ID创建绑定。新PDF类型不授权查询。").grid(row=14,column=0,columnspan=2,sticky="w")
             ttk.Label(f,text="目录站点／单篇原文类型").grid(row=15,column=0,sticky="w")
@@ -74,7 +75,7 @@ class ManualWindow:
             self.field(f,"逐篇批准 ID",self.approval_id,18)
             self.button(f,"correct_corporate","预览身份更正 / 撤销旧批准",self.correct_corporate,19,0)
             ttk.Label(f,text="更正仅用上述新代码、独立身份来源和审批说明；会冻结该主体所有已核准事项，必须重新审核。",
-                      foreground="#9c3f22",wraplength=850).grid(row=20,column=0,columnspan=2,sticky="w")
+                      foreground="#9c3f22",wraplength=display.dp(850)).grid(row=20,column=0,columnspan=2,sticky="w")
             for var in (self.approval_site,self.approval_note):
                 var.trace_add("write",lambda *_:self.consent.set(False))
     def build_observed(self,f):
@@ -91,14 +92,14 @@ class ManualWindow:
         self.file_tree=ttk.Treeview(f,columns=("name","kind","pages"),show="headings",height=5)
         for c,t,w in [("name","本机选取文件（仅文件名）",240),("kind","类别",330),("pages","页",90)]:
             self.file_tree.heading(c,text=t);self.file_tree.column(c,width=w)
-        self.file_tree.grid(row=8,column=0,columnspan=4,sticky="nsew",pady=5)
+        self.file_tree.grid(row=8,column=0,columnspan=4,sticky="nsew",pady=display.dp(5))
         self.button(f,"add","选择本机PDF/PNG/JPEG",self.add_file,9,0);self.button(f,"remove","移除选项（不删源文件）",self.remove_file,9,1)
         self.button(f,"draft","从选中PDF提取字段草稿",self.preview_draft,9,2)
         self.button(f,"clear_draft","清除PDF草稿",self.clear_draft,9,3)
         self.button(f,"approved_profile","按已批准原文类型预览",lambda:self.preview_draft(profile_opt_in=True),10,0)
-        ttk.Label(f,text="仅湛江环评批复、上交所纪律处分原件；先核对并录入实际来源URL。",wraplength=675).grid(row=10,column=1,columnspan=3,sticky="w")
+        ttk.Label(f,text="仅湛江环评批复、上交所纪律处分原件；先核对并录入实际来源URL。",wraplength=display.dp(675)).grid(row=10,column=1,columnspan=3,sticky="w")
         ttk.Checkbutton(f,text="已对照实际单篇文书及页号、主体、类别、文号、决定日期、文件类型与来源，明确同意本机暂存",
-                        variable=self.capture_consent).grid(row=11,column=0,columnspan=4,sticky="w",pady=5)
+                        variable=self.capture_consent).grid(row=11,column=0,columnspan=4,sticky="w",pady=display.dp(5))
         ttk.Checkbutton(f,text="仅原PDF：允许嵌入文本无统一代码时按身份待核候选保存（必须确切名称及文号）",variable=self.missing_identifier).grid(row=12,column=1,columnspan=3,sticky="w")
         self.button(f,"capture","生成单篇待核候选",self.capture,12,0)
         self.field(f,"候选捕获 ID",self.capture_id,13,0,34)
@@ -126,9 +127,9 @@ class ManualWindow:
         note=self.approval_note.get().strip()
         preview=manual_public.preview_correction(self.project,self.matter,code,source,note)
         # Scrollable exact preview; no silent truncation of approvals/tasks.
-        dialog=tk.Toplevel(self.window);dialog.title("身份更正：逐项核对影响");dialog.geometry("760x570");dialog.transient(self.window)
-        ttk.Label(dialog,text="更正后旧审批、旧绑定及旧材料不能按新主体引用；原审计保留。").pack(padx=12,pady=8)
-        preview_frame=ttk.Frame(dialog);preview_frame.pack(fill="both",expand=True,padx=12)
+        dialog=tk.Toplevel(self.window);dialog.title("身份更正：逐项核对影响");dialog.geometry(display.geometry(dialog, 760, 570));dialog.transient(self.window)
+        ttk.Label(dialog,text="更正后旧审批、旧绑定及旧材料不能按新主体引用；原审计保留。").pack(padx=display.dp(12),pady=display.dp(8))
+        preview_frame=ttk.Frame(dialog);preview_frame.pack(fill="both",expand=True,padx=display.dp(12))
         text=tk.Text(preview_frame,wrap="word");text.pack(side="left",fill="both",expand=True)
         scroll=ttk.Scrollbar(preview_frame,orient="vertical",command=text.yview);scroll.pack(side="right",fill="y")
         text.configure(yscrollcommand=scroll.set)
@@ -149,8 +150,8 @@ class ManualWindow:
             self.status.set("已保存更正/撤销事件；先返回工作台重新审核，旧归档不得继续使用。")
             dialog.destroy()
             if self.on_change:self.on_change()
-        ttk.Button(dialog,text="明确确认撤销并冻结",command=apply).pack(side="left",padx=12,pady=8)
-        ttk.Button(dialog,text="取消",command=dialog.destroy).pack(side="right",padx=12,pady=8)
+        ttk.Button(dialog,text="明确确认撤销并冻结",command=apply).pack(side="left",padx=display.dp(12),pady=display.dp(8))
+        ttk.Button(dialog,text="取消",command=dialog.destroy).pack(side="right",padx=display.dp(12),pady=display.dp(8))
         self.correction_dialog=dialog
     def prepare(self):
         if not self.consent.get():
@@ -250,9 +251,9 @@ class ManualWindow:
             try:self.draft_dialog.destroy()
             except tk.TclError:pass
         dialog=tk.Toplevel(self.window);dialog.title("选中PDF的实际文字草稿 · 本地预览")
-        dialog.geometry("760x560");dialog.transient(self.window);self.draft_dialog=dialog
-        ttk.Label(dialog,text="仅实际嵌入文本的明确字段；不替代人工核对，不填预期值，不证明原件/身份。",wraplength=700).pack(padx=10,pady=8)
-        box=tk.Text(dialog,wrap="word",height=16);box.pack(fill="both",expand=True,padx=10)
+        dialog.geometry(display.geometry(dialog, 760, 560));dialog.transient(self.window);self.draft_dialog=dialog
+        ttk.Label(dialog,text="仅实际嵌入文本的明确字段；不替代人工核对，不填预期值，不证明原件/身份。",wraplength=display.dp(700)).pack(padx=display.dp(10),pady=display.dp(8))
+        box=tk.Text(dialog,wrap="word",height=16);box.pack(fill="both",expand=True,padx=display.dp(10))
         box.insert("end",Path(chosen["path"]).name+" / 物理PDF页数："+str(draft["physical_pages"] if draft["physical_pages"] is not None else "未确认")+"\nSHA256："+draft["pin"]["sha256"]+"\n\n")
         for k,v in draft["fields"].items():
             label=od.HUMAN_LABELS[k]
@@ -264,7 +265,7 @@ class ManualWindow:
         if profile:box.insert("end","\n已选批准原文类型；未取得独立统一信用代码。来源URL由本人录入，不证明来源真实性、法律结论或全站覆盖。")
         box.configure(state="disabled")
         ok=tk.BooleanVar(dialog,False)
-        ttk.Checkbutton(dialog,text="我已独立打开此PDF核对以上实际字段，明确同意仅填入空白草稿字段。",variable=ok).pack(padx=10,pady=7)
+        ttk.Checkbutton(dialog,text="我已独立打开此PDF核对以上实际字段，明确同意仅填入空白草稿字段。",variable=ok).pack(padx=display.dp(10),pady=display.dp(7))
         def close():
             dialog.destroy()
             if self.draft_dialog is dialog:self.draft_dialog=None
@@ -293,9 +294,9 @@ class ManualWindow:
             self.status.set(f"已由本人确认填入 {len(inserted)} 项实际PDF草稿；全部字段可编辑，仍需人工核对及单独确认暂存。")
             close()
         apply_button=ttk.Button(dialog,text="确认填入空白草稿字段",command=apply)
-        apply_button.pack(side="left",padx=12,pady=8)
+        apply_button.pack(side="left",padx=display.dp(12),pady=display.dp(8))
         if wrong or not any("value" in v for v in draft["fields"].values()):apply_button.configure(state="disabled")
-        ttk.Button(dialog,text="关闭（不填入）",command=close).pack(side="right",padx=12,pady=8)
+        ttk.Button(dialog,text="关闭（不填入）",command=close).pack(side="right",padx=display.dp(12),pady=display.dp(8))
         dialog.protocol("WM_DELETE_WINDOW",close)
         self.draft_confirm=ok;self.draft_apply_button=apply_button
         if wrong:self.status.set("实际PDF字段与独立预期不一致，本次草稿不可填入；请检查所选原件。")

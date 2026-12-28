@@ -15,6 +15,7 @@ DEPENDENCIES={
     "Pillow":("PIL","Pillow",(10,),None),
     "python-docx":("docx","python-docx",(1,2),(2,)),
     "mcp":("mcp","mcp",(1,27,2),(2,)),
+    "playwright":("playwright","playwright",(1,50),(2,)),
 }
 FEATURES={
     "cli":("基础 CSV/拟查、队列、清单、MD/CSV 底稿",()),
@@ -32,6 +33,7 @@ FEATURES={
     "coverage-review":("Advanced coverage review not included",()),
     "ocr":("OCR not included",()),
     "mcp":("可选本机 MCP SDK 入口",("mcp",)),
+    "matrix-auto":("已导入清单的限定自动核查（需系统 Edge）",("playwright","pypdf","openpyxl")),
 }
 NOT_INCLUDED=frozenset(("ocr","print-audit","coverage-review"))
 

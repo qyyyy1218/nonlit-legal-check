@@ -1,4 +1,5 @@
 """Local business overview. Reuses the workbench's real commands; never executes a query."""
+from . import display
 from collections import defaultdict
 import tkinter as tk
 from tkinter import ttk
@@ -49,14 +50,14 @@ class LawyerHome(tk.Frame):
         self._build()
 
     def _label(self,parent,text="",size=14,fg=INK,bg=WHITE,bold=False,**options):
-        return tk.Label(parent,text=text,bg=bg,fg=fg,font=("Microsoft YaHei UI",-size,"bold" if bold else "normal"),
+        return tk.Label(parent,text=text,bg=bg,fg=fg,font=display.font("Microsoft YaHei UI", size, "bold" if bold else "normal"),
                         justify="left",anchor="w",**options)
 
     def _styles(self):
         # These styles are used only by this homepage. The workbench's styles
         # and actual native Button/Menubutton command bindings stay untouched.
         style=ttk.Style(self)
-        common={"font":("Microsoft YaHei UI",-14),"padding":(14,8),"relief":"solid","borderwidth":1}
+        common={"font":display.font("Microsoft YaHei UI", 14),"padding":display.dp((14,8)),"relief":"solid","borderwidth":1}
         for name,bg,fg,border in (
             ("HomePrimary.TButton",BLUE,WHITE,BLUE),
             ("HomeSecondary.TButton",WHITE,INK,"#CCD5DF"),
@@ -78,24 +79,24 @@ class LawyerHome(tk.Frame):
     def _build(self):
         self._styles()
         head=tk.Frame(self,bg=WHITE)
-        head.grid(row=0,column=0,sticky="ew",padx=(64,64),pady=(12,0))
+        head.grid(row=0,column=0,sticky="ew",padx=display.dp((64,64)),pady=display.dp((12,0)))
         self.head=head
         head.columnconfigure(0,weight=1)
         self._label(head,"非诉网核助手",size=17,bold=True).grid(row=0,column=0,sticky="w")
         self._label(head,"本机工作区",size=12,fg=MUTED).grid(row=0,column=1,sticky="e")
-        tk.Frame(head,bg=LINE,height=1).grid(row=1,column=0,columnspan=2,sticky="ew",pady=(10,0))
+        tk.Frame(head,bg=LINE,height=1).grid(row=1,column=0,columnspan=2,sticky="ew",pady=display.dp((10,0)))
         viewport=tk.Frame(self,bg=WHITE)
         viewport.grid(row=1,column=0,sticky="nsew")
         viewport.columnconfigure(0,weight=1);viewport.rowconfigure(0,weight=1)
-        self.canvas=tk.Canvas(viewport,bg=WHITE,highlightthickness=0,borderwidth=0,takefocus=0,width=640,height=420)
+        self.canvas=tk.Canvas(viewport,bg=WHITE,highlightthickness=0,borderwidth=0,takefocus=0,width=display.dp(640),height=display.dp(420))
         self.canvas.grid(row=0,column=0,sticky="nsew")
         self.scroll=ttk.Scrollbar(viewport,orient="vertical",command=self.canvas.yview)
         self.scroll.grid(row=0,column=1,sticky="ns");self.scroll.grid_remove()
         self.canvas.configure(yscrollcommand=self.scroll.set)
         panel=tk.Frame(self.canvas,bg=WHITE)
         self.panel=panel
-        self.panel_item=self.canvas.create_window(64,20,window=panel,anchor="nw",width=960)
-        self._margin=64;self._reading_width=960;self._narrow=False
+        self.panel_item=self.canvas.create_window(display.dp(64),display.dp(20),window=panel,anchor="nw",width=display.dp(960))
+        self._margin=display.dp(64);self._reading_width=display.dp(960);self._narrow=False
         self.bind("<Configure>",self._fit_panel,add="+")
         self.canvas.bind("<Configure>",self._fit_panel,add="+")
         panel.bind("<Configure>",self._sync_scroll,add="+")
@@ -106,80 +107,80 @@ class LawyerHome(tk.Frame):
         # Preserve the original variable for the existing state update, but
         # visually omit the redundant eyebrow above the project headline.
         self.eyebrow=self._label(hero,"开始项目",size=12,fg=MUTED)
-        self.title=self._label(hero,"新建或打开一个网核项目",size=28,bold=True,wraplength=720)
-        self.title.grid(row=1,column=0,sticky="ew",pady=(0,6))
+        self.title=self._label(hero,"开始网核",size=28,bold=True,wraplength=display.dp(720))
+        self.title.grid(row=1,column=0,sticky="ew",pady=display.dp((0,6)))
         self.advanced=ttk.Button(hero,text="项目设置/高级",style="HomeQuiet.TButton",command=lambda:self.go(3))
-        self.advanced.grid(row=1,column=1,sticky="ne",padx=(12,0))
-        self.subtitle=self._label(hero,"选择业务类型与工作簿，明确拟查范围，再逐项核查。",
-                                  size=15,fg=MUTED,wraplength=950)
+        self.advanced.grid(row=1,column=1,sticky="ne",padx=display.dp((12,0)))
+        self.subtitle=self._label(hero,"导入已有核查清单，或从主体名单生成拟查范围。",
+                                  size=15,fg=MUTED,wraplength=display.dp(950))
         self.subtitle.grid(row=2,column=0,columnspan=2,sticky="ew")
         hero.bind("<Configure>",self._fit_hero,add="+")
         bar=tk.Frame(panel,bg=WHITE)
-        bar.grid(row=1,column=0,sticky="ew",pady=(16,24))
-        self.primary=ttk.Button(bar,text="新建网核项目",style="HomePrimary.TButton",command=self._primary)
-        self.primary.pack(side="left",padx=(0,8))
+        bar.grid(row=1,column=0,sticky="ew",pady=display.dp((16,24)))
+        self.primary=ttk.Button(bar,text="导入 Excel / CSV",style="HomePrimary.TButton",command=self._primary)
+        self.primary.pack(side="left",padx=display.dp((0,8)))
         self.new_button=ttk.Button(bar,text="新建项目",style="HomeSecondary.TButton",command=lambda:self.dispatch("case_import"))
         self.open_button=ttk.Button(bar,text="打开已有项目",style="HomeSecondary.TButton",command=lambda:self.dispatch("open_project"))
-        self.open_button.pack(side="left",padx=(0,8))
+        self.open_button.pack(side="left",padx=display.dp((0,8)))
         self.other=ttk.Menubutton(bar,text="其他导入方式  ▾",style="HomeMenu.TMenubutton",takefocus=True)
-        self.other_menu=tk.Menu(self.other,tearoff=False,font=("Microsoft YaHei UI",-14))
+        self.other_menu=tk.Menu(self.other,tearoff=False,font=display.font("Microsoft YaHei UI", 14))
         self.other_menu.configure(postcommand=self._other_entries)
         self.other.configure(menu=self.other_menu)
         # Post through the actual menu, without simulating or invoking a query.
         self.other.bind("<Return>",self._post_other)
         self.other.bind("<Down>",self._post_other)
         self.other.pack(side="left")
-        self.status_label=self._label(panel,size=13,fg=WARN,wraplength=940)
-        self.status_label.grid(row=2,column=0,sticky="ew",pady=(0,12))
+        self.status_label=self._label(panel,size=13,fg=WARN,wraplength=display.dp(940))
+        self.status_label.grid(row=2,column=0,sticky="ew",pady=display.dp((0,12)))
         self.status_label.grid_remove()
-        self._label(panel,"办理步骤",size=18,bold=True).grid(row=3,column=0,sticky="w",pady=(0,8))
+        self._label(panel,"核查流程",size=18,bold=True).grid(row=3,column=0,sticky="w",pady=display.dp((0,8)))
         guide=tk.Frame(panel,bg=WHITE)
         guide.grid(row=4,column=0,sticky="new")
         guide.columnconfigure(0,weight=1)
         self.steps=[];self.descriptions=[];self.home_rows=[]
         steps=(
-            ("项目资料","选择 IPO、再融资、收购、重组等项目类型与报告期，导入发行人、董监高或子公司工作簿，在向导确认表格列与主体归属。"),
-            ("核查清单","生成拟查清单后，核对其中的主体、事项、核查期间与渠道，逐项审核。"),
-            ("核查待办","从清单选择待办，按网站实际要求处理；若需要登录、验证码或企业授权，由本人在官网完成。"),
-            ("证据与底稿","按真实来源归档原始文件、网页打印及截图，复核后导出项目底稿；未取得材料不等于查无。")
+            ("项目资料","选择本机 Excel；已有清单直接识别，普通主体名单按业务范围补充。"),
+            ("核查清单","确认查询对象、期间及网站；只有不明确的字段需要补充。"),
+            ("核查待办","已接入的网站自动查询并下载公开证据，受限事项单独提示。"),
+            ("证据与底稿","查看实际 PDF 及来源、取证时间，导出 Excel 底稿和合并证据卷宗。")
         )
         for i,(title,text) in enumerate(steps):
             row=tk.Frame(guide,bg=WHITE)
-            row.grid(row=i*2,column=0,sticky="ew",pady=(10,10))
+            row.grid(row=i*2,column=0,sticky="ew",pady=display.dp((10,10)))
             row.columnconfigure(1,weight=1)
             number=self._label(row,f"{i+1:02}",size=13,fg="#768494",width=3)
-            number.grid(row=0,column=0,sticky="nw",pady=(2,0))
+            number.grid(row=0,column=0,sticky="nw",pady=display.dp((2,0)))
             info=tk.Frame(row,bg=WHITE)
-            info.grid(row=0,column=1,sticky="nsew",padx=(8,24))
+            info.grid(row=0,column=1,sticky="nsew",padx=display.dp((8,24)))
             info.columnconfigure(0,weight=1)
             self._label(info,title,size=16,bold=True).grid(row=0,column=0,sticky="w")
-            desc=self._label(info,text,size=14,fg=MUTED,wraplength=680)
-            desc.grid(row=1,column=0,sticky="ew",pady=(4,0))
+            desc=self._label(info,text,size=14,fg=MUTED,wraplength=display.dp(680))
+            desc.grid(row=1,column=0,sticky="ew",pady=display.dp((4,0)))
             self.descriptions.append((desc,text))
             info.bind("<Configure>",lambda e,w=desc:w.configure(wraplength=max(180,e.width-2)))
             right=tk.Frame(row,bg=WHITE)
             right.grid(row=0,column=2,sticky="nw")
-            state=self._label(right,"",size=14,fg=MUTED,wraplength=220)
+            state=self._label(right,"",size=14,fg=MUTED,wraplength=display.dp(220))
             state.grid(row=0,column=0,sticky="w")
             state.grid_remove()
             self.steps.append(state);self.home_rows.append((row,right))
             if i==2:
                 self.todo=ttk.Button(right,text="查看待我处理",style="HomeSecondary.TButton",command=self._open_todo)
-                self.todo.grid(row=1,column=0,sticky="w",pady=(4,0))
+                self.todo.grid(row=1,column=0,sticky="w",pady=display.dp((4,0)))
                 self.todo.grid_remove()
             if i==3:
                 self.evidence=ttk.Button(right,text="证据与底稿",style="HomeSecondary.TButton",command=lambda:self.go(2))
-                self.evidence.grid(row=1,column=0,sticky="w",pady=(4,0))
+                self.evidence.grid(row=1,column=0,sticky="w",pady=display.dp((4,0)))
                 self.evidence.grid_remove()
             if i!=3:tk.Frame(guide,bg=LINE,height=1).grid(row=i*2+1,column=0,sticky="ew")
         foot=tk.Frame(panel,bg=WHITE)
-        foot.grid(row=5,column=0,sticky="ew",pady=(24,16))
+        foot.grid(row=5,column=0,sticky="ew",pady=display.dp((24,16)))
         foot.columnconfigure(0,weight=1)
         self.principle=self._label(foot,"真实查询须按站点授权；受限、空白或未复核不能作查无结论。",
-                                    size=13,fg=MUTED,wraplength=950)
+                                    size=13,fg=MUTED,wraplength=display.dp(950))
         self.principle.grid(row=0,column=0,sticky="ew")
-        self.privacy=self._label(foot,"资料保留在本机；密码和验证码仅在官方页面由本人完成。",size=13,fg=MUTED,wraplength=950)
-        self.privacy.grid(row=1,column=0,sticky="ew",pady=(4,0))
+        self.privacy=self._label(foot,"资料保留在本机；密码和验证码仅在官方页面由本人完成。",size=13,fg=MUTED,wraplength=display.dp(950))
+        self.privacy.grid(row=1,column=0,sticky="ew",pady=display.dp((4,0)))
         for widget in (self.primary,self.new_button,self.open_button,self.other,self.advanced,self.todo,self.evidence):
             widget.bind("<FocusIn>",self._scroll_focus,add="+")
         def wheel(event):
@@ -223,25 +224,25 @@ class LawyerHome(tk.Frame):
         # Fixed reading origin; no artificial centered white container.
         width=self.winfo_width()
         if width<=1:return
-        margin=64 if width>=1280 else 24
+        margin=display.dp(64) if width>=display.dp(1280) else display.dp(24)
         area=max(1,self.canvas.winfo_width())
-        reading=min(960,max(380,area-2*margin))
-        if area<=1:reading=min(960,max(380,width-2*margin))
+        reading=min(display.dp(960),max(display.dp(380),area-2*margin))
+        if area<=1:reading=min(display.dp(960),max(display.dp(380),width-2*margin))
         self._margin=margin;self._reading_width=reading
         self.head.grid_configure(padx=(margin,max(margin,width-margin-reading)))
-        self.canvas.coords(self.panel_item,margin,20);self.canvas.itemconfigure(self.panel_item,width=reading)
+        self.canvas.coords(self.panel_item,margin,display.dp(20));self.canvas.itemconfigure(self.panel_item,width=reading)
         self.status_label.configure(wraplength=max(220,reading-2))
         self.principle.configure(wraplength=max(220,reading-2));self.privacy.configure(wraplength=max(220,reading-2))
         self._fit_hero()
-        narrow=width<1050
+        narrow=width<display.dp(1050)
         loaded=self.app.p is not None
         for row,right in self.home_rows:
             if narrow and loaded:
-                right.grid_configure(row=1,column=1,sticky="w",pady=(6,0))
+                right.grid_configure(row=1,column=1,sticky="w",pady=display.dp((6,0)))
                 row.columnconfigure(2,minsize=0)
             else:
                 right.grid_configure(row=0,column=2,sticky="nw",pady=0)
-                row.columnconfigure(2,minsize=220 if loaded else 0)
+                row.columnconfigure(2,minsize=display.dp(220) if loaded else 0)
         self._narrow=narrow
         self._sync_scroll()
 
@@ -292,7 +293,7 @@ class LawyerHome(tk.Frame):
             if len(names)>2:subject+=f" 等 {len(names)} 个项目主体"
             self.subtitle.configure(text=f"{types}  ·  {subject}（以上次刷新清单为准）")
             self.primary.configure(text="查看核查清单",state="normal")
-            self.new_button.pack(side="left",before=self.open_button,padx=(0,8))
+            self.new_button.pack(side="left",before=self.open_button,padx=display.dp((0,8)))
             self.open_button.configure(text="打开其他项目")
             states=["已打开本机项目",
                     f"{facts['matters']} 项清单 · {facts['pending']} 项待审核" if facts["matters"] else "本地清单暂无事项",
@@ -306,9 +307,9 @@ class LawyerHome(tk.Frame):
                           "核对来源与原件，按当前项目导出底稿。")
             for (w,_),text in zip(self.descriptions,descriptions):w.configure(text=text)
         else:
-            self.title.configure(text="新建或打开一个网核项目")
-            self.subtitle.configure(text="选择业务类型与工作簿，明确拟查范围，再逐项核查。")
-            self.primary.configure(text="新建网核项目",state="disabled" if self.app.buttons["case_import"].instate(["disabled"]) else "normal")
+            self.title.configure(text="开始网核")
+            self.subtitle.configure(text="导入已有核查清单，或从主体名单生成拟查范围。")
+            self.primary.configure(text="导入 Excel / CSV",state="disabled" if self.app.buttons["case_import"].instate(["disabled"]) else "normal")
             self.new_button.pack_forget()
             self.open_button.configure(text="打开已有项目")
             states=["","","",""]

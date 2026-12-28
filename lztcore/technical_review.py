@@ -319,11 +319,12 @@ def _extract_batch_once(project,files,ocr,max_ocr_pages,timeout):
              "ocr":ocr,"max_ocr_pages":max_ocr_pages}
     env={**os.environ,"PYTHONUTF8":"1","CUDA_VISIBLE_DEVICES":"","OMP_NUM_THREADS":"2","MKL_NUM_THREADS":"2",
          "LZT_TECH_REVIEW_WORKER_SESSION":token}
-    worker=[sys.executable,"-B","-X","utf8",str(Path(__file__).resolve()),"_extract-worker"]
+    from .runtime_process import extract_command, process_options
+    worker=extract_command(__file__)
     raw="";state="OK"
     try:
         r=subprocess.run(worker,input=json.dumps(request),capture_output=True,encoding="utf8",
-                         errors="replace",timeout=timeout,env=env)
+                         errors="replace",timeout=timeout,**process_options(env))
         raw=r.stdout
         if r.returncode:state="WORKER_EXIT_NONZERO"
     except subprocess.TimeoutExpired as e:

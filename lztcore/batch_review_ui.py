@@ -1,5 +1,6 @@
 """Explicit native pending-plan review on the current checklist. No network or evidence actions."""
 from __future__ import annotations
+from . import display
 import tkinter as tk
 from tkinter import ttk
 import re
@@ -76,7 +77,7 @@ def source_label(url):
 
 class BatchReviewPanel(ttk.Frame):
     def __init__(self,parent,app):
-        super().__init__(parent,padding=16)
+        super().__init__(parent,padding=display.dp(16))
         self.app=app
         self.active=False
         self.project=None
@@ -97,21 +98,21 @@ class BatchReviewPanel(ttk.Frame):
         self.back=ttk.Button(head,text="返回核查清单",command=self.close)
         self.back.grid(row=0,column=1,sticky="e")
         self.subtitle=ttk.Label(self,text="勾选每一个待复核事项，核对范围后统一保存。不会执行查询或登记材料。",foreground="#596778")
-        self.subtitle.grid(row=1,column=0,sticky="ew",pady=(4,10))
+        self.subtitle.grid(row=1,column=0,sticky="ew",pady=display.dp((4,10)))
         self.subtitle.bind("<Configure>",lambda e:self.subtitle.configure(wraplength=max(300,e.width-5)))
-        bar=ttk.Frame(self);bar.grid(row=2,column=0,sticky="ew",pady=(0,6));bar.columnconfigure(1,weight=1)
-        ttk.Label(bar,text="共同复核理由").grid(row=0,column=0,sticky="w",padx=(0,8))
+        bar=ttk.Frame(self);bar.grid(row=2,column=0,sticky="ew",pady=display.dp((0,6)));bar.columnconfigure(1,weight=1)
+        ttk.Label(bar,text="共同复核理由").grid(row=0,column=0,sticky="w",padx=display.dp((0,8)))
         self.entry=ttk.Entry(bar,textvariable=self.note)
         self.entry.grid(row=0,column=1,sticky="ew")
         self.preview_btn=ttk.Button(bar,text="预览所选",command=self.preview)
-        self.preview_btn.grid(row=0,column=2,padx=(8,0))
+        self.preview_btn.grid(row=0,column=2,padx=display.dp((8,0)))
         self.body=ttk.Panedwindow(self,orient="vertical")
         self.body.grid(row=3,column=0,sticky="nsew")
         pane=ttk.Frame(self.body);pane.columnconfigure(0,weight=1);pane.rowconfigure(1,weight=1)
         ttk.Label(pane,textvariable=self.count,foreground="#596778").grid(row=0,column=0,sticky="w")
         cols=("choose","subject","matter","period","status")
         style=ttk.Style(self)
-        style.configure("Batch.Treeview",rowheight=34,font=app.body,fieldbackground="#FFFFFF",background="#FFFFFF")
+        style.configure("Batch.Treeview",rowheight=display.dp(34),font=app.body,fieldbackground="#FFFFFF",background="#FFFFFF")
         style.configure("Batch.Treeview.Heading",background="#F5F6F8",foreground="#596778",font=app.small)
         self.tree=ttk.Treeview(pane,columns=cols,show="headings",selectmode="browse",height=5,style="Batch.Treeview")
         for c,title,w in zip(cols,("选取","主体 / 角色","拟查事项","核查期间","状态"),(45,205,145,210,84)):
@@ -129,28 +130,28 @@ class BatchReviewPanel(ttk.Frame):
         detail_head.columnconfigure(0,weight=1)
         ttk.Label(detail_head,text="逐项复核详情（本地声明，非事实验证）",foreground="#596778").grid(row=0,column=0,sticky="w")
         self.technical_btn=ttk.Button(detail_head,text="查看完整来源与版本",command=self.toggle_technical,takefocus=True)
-        self.technical_btn.grid(row=0,column=1,sticky="e",pady=(0,3))
+        self.technical_btn.grid(row=0,column=1,sticky="e",pady=display.dp((0,3)))
 
         self.details=tk.Text(section,width=35,height=8,wrap="char",state="disabled",
-            font=app.body,background="#FFFFFF",foreground="#1D2632",relief="flat",padx=12,pady=10,
+            font=app.body,background="#FFFFFF",foreground="#1D2632",relief="flat",padx=display.dp(12),pady=display.dp(10),
             highlightbackground="#D8DFE7",highlightcolor="#2456A6",highlightthickness=1)
         self.details.grid(row=1,column=0,sticky="nsew")
         scroll=ttk.Scrollbar(section,command=self.details.yview);scroll.grid(row=1,column=1,sticky="ns")
         self.details.configure(yscrollcommand=scroll.set)
-        self.details.tag_configure("title",font=app.heading,spacing1=5,spacing3=3)
+        self.details.tag_configure("title",font=app.heading,spacing1=display.dp(5),spacing3=display.dp(3))
         self.details.tag_configure("technical",elide=True,foreground="#596778")
         self.body.add(section,weight=2)
         self.body.bind("<Configure>",self.fit_preview,add="+")
-        footer=ttk.Frame(self);footer.grid(row=4,column=0,sticky="ew",pady=(8,0))
+        footer=ttk.Frame(self);footer.grid(row=4,column=0,sticky="ew",pady=display.dp((8,0)))
         footer.columnconfigure(0,weight=1)
         self.confirm=ttk.Checkbutton(footer,text="我已逐项核对主体、事项、期间、参考和风险，同意按上述理由保存拟查范围复核。",
                                       variable=self.checked,command=self.controls)
         self.confirm.grid(row=0,column=0,columnspan=2,sticky="w")
         self.result_label=ttk.Label(footer,textvariable=self.state,foreground="#596778")
-        self.result_label.grid(row=1,column=0,sticky="ew",pady=(7,0))
+        self.result_label.grid(row=1,column=0,sticky="ew",pady=display.dp((7,0)))
         self.result_label.bind("<Configure>",lambda e:self.result_label.configure(wraplength=max(200,e.width-6)))
         self.commit_btn=ttk.Button(footer,text="确认保存",style="Action.TButton",command=self.commit)
-        self.commit_btn.grid(row=1,column=1,sticky="se",padx=(8,0),pady=(7,0))
+        self.commit_btn.grid(row=1,column=1,sticky="se",padx=display.dp((8,0)),pady=display.dp((7,0)))
         self.note.trace_add("write",self.invalidate)
         self.controls()
     def show(self):

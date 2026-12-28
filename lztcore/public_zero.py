@@ -15,10 +15,7 @@ def require(ok,reason):
 def digest(p):
     return proof.read(p,p.stat().st_size)
 
-def parse_pdf(p):
-    # No OCR or fetch; fail closed. Limit file size and parser runtime.
-    require(p.stat().st_size<=10*1024**2,"PDF_SIZE")
-    program="""import json,sys
+_PDF_PROGRAM="""import json,sys
 from pypdf import PdfReader
 pdf=PdfReader(sys.argv[1],strict=True)
 if pdf.is_encrypted or len(pdf.pages)>10:raise ValueError('unsupported')
@@ -26,7 +23,12 @@ text=[p.extract_text() or '' for p in pdf.pages]
 if sum(map(len,text))>100000:raise ValueError('text cap')
 print(json.dumps(text,ensure_ascii=True))
 """
-    r=subprocess.run([sys.executable,"-I","-X","utf8","-c",program,str(p)],capture_output=True,encoding="utf8",timeout=25)
+
+def parse_pdf(p):
+    # No OCR or fetch; fail closed. Limit file size and parser runtime.
+    require(p.stat().st_size<=10*1024**2,"PDF_SIZE")
+    from .runtime_process import probe_command, process_options
+    r=subprocess.run(probe_command("_public-zero-pdf-probe",_PDF_PROGRAM,p),capture_output=True,encoding="utf8",timeout=25,**process_options())
     require(r.returncode==0 and len(r.stdout)<=1000000,"PDF_PARSE")
     return json.loads(r.stdout)
 

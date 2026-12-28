@@ -2,6 +2,7 @@
 All website navigation requires an explicit button click. No network logic or credential storage.
 """
 from __future__ import annotations
+from . import display
 import argparse
 from dataclasses import dataclass
 import importlib.util
@@ -17,7 +18,7 @@ import webbrowser
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 
-from . import bridge
+from . import bridge, runtime_process
 
 AUTH_REASONS=("login","captcha","authority")
 PAUSE_OPTIONS=AUTH_REASONS+("pending_generation","limited","denied","failed")
@@ -67,8 +68,8 @@ class ReceiptWindow:
                     self.keys[label] = key
         w = self.window = tk.Toplevel(app.root)
         w.title("原件回执 · 单篇候选 / " + self.matter)
-        w.geometry("900x590")
-        w.minsize(760, 510)
+        w.geometry(display.geometry(w, 900, 590))
+        display.minsize(w, 760, 510)
         w.transient(app.root)
         self.binding = tk.StringVar(w)
         self.files = {ext: tk.StringVar(w) for ext in ("json", "pdf")}
@@ -78,7 +79,7 @@ class ReceiptWindow:
         self.status = tk.StringVar(w)
         self.buttons = {}
         self.result = None
-        f = ttk.Frame(w, padding=12)
+        f = ttk.Frame(w, padding=display.dp(12))
         f.pack(fill="both", expand=True)
         f.columnconfigure(1, weight=1)
         f.rowconfigure(3, weight=1)
@@ -89,12 +90,12 @@ class ReceiptWindow:
             b = ttk.Button(f, text="选回执 JSON" if row == 1 else "选原件 PDF",
                            command=lambda e=ext: self.choose(e))
             self.buttons[ext] = b
-            b.grid(row=row, column=0, pady=3)
+            b.grid(row=row, column=0, pady=display.dp(3))
             ttk.Entry(f, textvariable=self.files[ext], state="readonly").grid(row=row, column=1, sticky="ew")
         self.buttons["preview"] = ttk.Button(f, text="核对预览", command=lambda: self.run(False))
-        self.buttons["preview"].grid(row=2, column=2, padx=5)
-        self.details = tk.Text(f, height=8, width=58, wrap="char", state="disabled", font=("Microsoft YaHei UI",-14), bg="#F8FAFD", fg="#1D2632", relief="flat", padx=10, pady=8)
-        self.details.grid(row=3, column=0, columnspan=2, sticky="nsew", pady=6)
+        self.buttons["preview"].grid(row=2, column=2, padx=display.dp(5))
+        self.details = tk.Text(f, height=8, width=58, wrap="char", state="disabled", font=display.font("Microsoft YaHei UI", 14), bg="#F8FAFD", fg="#1D2632", relief="flat", padx=display.dp(10), pady=display.dp(8))
+        self.details.grid(row=3, column=0, columnspan=2, sticky="nsew", pady=display.dp(6))
         scroll = ttk.Scrollbar(f, command=self.details.yview)
         scroll.grid(row=3, column=2, sticky="nsw")
         self.details.configure(yscrollcommand=scroll.set)
@@ -107,13 +108,13 @@ class ReceiptWindow:
         ):
             b = ttk.Checkbutton(f, text=text, variable=var)
             self.buttons[key] = b
-            b.grid(row=row, column=0, columnspan=2, sticky="w", pady=3)
-        ttk.Entry(f, textvariable=self.reason, width=32).grid(row=6, column=1, sticky="ew", padx=(12, 0))
+            b.grid(row=row, column=0, columnspan=2, sticky="w", pady=display.dp(3))
+        ttk.Entry(f, textvariable=self.reason, width=32).grid(row=6, column=1, sticky="ew", padx=display.dp((12, 0)))
         self.buttons["save"] = ttk.Button(f, text="确认暂存候选", command=lambda: self.run(True), style="Action.TButton")
-        self.buttons["save"].grid(row=8, column=0, pady=4)
+        self.buttons["save"].grid(row=8, column=0, pady=display.dp(4))
         self.buttons["check"] = ttk.Button(f, text="复核副本", command=self.check)
-        self.buttons["check"].grid(row=8, column=2, padx=5)
-        ttk.Label(f, textvariable=self.status, foreground="#884311", wraplength=460).grid(
+        self.buttons["check"].grid(row=8, column=2, padx=display.dp(5))
+        ttk.Label(f, textvariable=self.status, foreground="#884311", wraplength=display.dp(460)).grid(
             row=8, column=1, sticky="w")
         for var in (self.identifier, self.reason, self.prior, self.missing):
             var.trace_add("write", lambda *_: self.consent.set(False))
@@ -251,8 +252,8 @@ class Workbench(ttk.Frame):
         super().__init__(root,padding=0)
         self.root=root
         root.title("非诉网核助手 · 本地工作台")
-        root.geometry("1280x800")
-        root.minsize(950,680)
+        root.geometry(display.geometry(root, 1280, 800))
+        display.minsize(root, 950, 680)
         self.pack(fill="both",expand=True)
         self.p:Path|None=None
         self.view={}
@@ -288,7 +289,7 @@ class Workbench(ttk.Frame):
 
     def button(self,parent,text,fn,key=None,**grid):
         b=ttk.Button(parent,text=text,command=lambda: self.action(fn))
-        b.grid(sticky="w",padx=3,pady=3,**grid)
+        b.grid(sticky="w",padx=display.dp(3),pady=display.dp(3),**grid)
         if key:
             self.buttons[key]=b
         return b
@@ -297,92 +298,92 @@ class Workbench(ttk.Frame):
         # Application-local styles. The notebook remains the authority for page order.
         style = ttk.Style(self)
         style.theme_use("clam")
-        self.body = ("Microsoft YaHei UI", -14)
-        self.small = ("Microsoft YaHei UI", -12)
-        self.heading = ("Microsoft YaHei UI", -16, "bold")
+        self.body = display.font("Microsoft YaHei UI", 14)
+        self.small = display.font("Microsoft YaHei UI", 12)
+        self.heading = display.font("Microsoft YaHei UI", 16, "bold")
         white, ink, muted = "#FFFFFF", "#1D2632", "#596778"
         line, light, blue = "#D8DFE7", "#F5F6F8", "#2456A6"
         style.configure(".", font=self.body, foreground=ink, background=white,
                         bordercolor=line, lightcolor=white, darkcolor=line, focuscolor=blue)
-        style.configure("TButton", padding=(9, 5), borderwidth=1, relief="solid", background="#FFFFFF",
+        style.configure("TButton", padding=display.dp((9, 5)), borderwidth=1, relief="solid", background="#FFFFFF",
                         bordercolor="#D8DFE7", lightcolor="#FFFFFF", darkcolor="#FFFFFF")
-        style.configure("TMenubutton", arrowsize=9, foreground=ink, padding=(8,5))
-        style.configure("Desk.TMenubutton", arrowsize=5, arrowcolor=muted, foreground=ink,
-                        background=white, padding=(8,5), borderwidth=1)
+        style.configure("TMenubutton", arrowsize=display.dp(9), foreground=ink, padding=display.dp((8,5)))
+        style.configure("Desk.TMenubutton", arrowsize=display.dp(5), arrowcolor=muted, foreground=ink,
+                        background=white, padding=display.dp((8,5)), borderwidth=1)
         style.map("Desk.TMenubutton", background=[("active", light)],
                   bordercolor=[("focus", blue), ("active", "#9BAFC9")])
-        style.configure("Desk.Command.TButton", padding=(8,5), width=-1)
+        style.configure("Desk.Command.TButton", padding=display.dp((8,5)), width=-1)
         style.configure("Action.TButton", background=blue, foreground=white, bordercolor=blue,
-                        darkcolor=blue, lightcolor=blue, padding=(12,7))
+                        darkcolor=blue, lightcolor=blue, padding=display.dp((12,7)))
         style.map("Action.TButton", background=[("disabled", "#E9F0FC"), ("active", "#1B447F")],
                   foreground=[("disabled", muted), ("!disabled", white)],
                   bordercolor=[("disabled", line), ("focus", "#1B447F")])
-        style.configure("Section.TLabelframe", background=white, bordercolor=white, borderwidth=0, relief="flat", padding=(0,7))
+        style.configure("Section.TLabelframe", background=white, bordercolor=white, borderwidth=0, relief="flat", padding=display.dp((0,7)))
         style.configure("Section.TLabelframe.Label", font=self.heading, foreground=ink, background=white)
         style.map("TButton", background=[("pressed", "#E9F0FC"), ("active", light)],
                   bordercolor=[("focus", blue), ("active", "#9BAFC9")])
-        style.configure("TEntry", padding=6, fieldbackground=white)
-        style.configure("TCombobox", padding=5, arrowsize=12)
+        style.configure("TEntry", padding=display.dp(6), fieldbackground=white)
+        style.configure("TCombobox", padding=display.dp(5), arrowsize=display.dp(12))
         style.map("TCombobox", fieldbackground=[("readonly", white)],
                   selectbackground=[("readonly", white)], selectforeground=[("readonly", ink)])
         style.configure("Desk.TNotebook", tabmargins=0, borderwidth=0, background=white,
                          bordercolor=white, lightcolor=white, darkcolor=white)
         style.layout("Desk.TNotebook.Tab", [])
-        style.configure("Queue.Treeview", rowheight=48, borderwidth=0, fieldbackground=white,
+        style.configure("Queue.Treeview", rowheight=display.dp(48), borderwidth=0, fieldbackground=white,
                         background=white, font=self.body)
         style.configure("Queue.Treeview.Heading", background=light, foreground=muted,
-                        font=("Microsoft YaHei UI", -13, "bold"), padding=(8, 9), relief="flat")
+                        font=display.font("Microsoft YaHei UI", 13, "bold"), padding=display.dp((8, 9)), relief="flat")
         style.map("Queue.Treeview", background=[("selected", "#E9F0FC")],
                   foreground=[("selected", "#183E79")])
-        style.configure("Vertical.TScrollbar", arrowsize=12, background="#D8DFE7",
+        style.configure("Vertical.TScrollbar", arrowsize=display.dp(12), background="#D8DFE7",
                         troughcolor=light, bordercolor=light, lightcolor=line, darkcolor=line)
         self.configure(style="Desk.TFrame")
         style.configure("Desk.TFrame", background=white)
         self.rowconfigure(1, weight=1)
         self.columnconfigure(1, weight=1)
-        rail = tk.Frame(self, bg=white, width=176)
-        rail.grid(row=0, column=0, rowspan=3, sticky="ns", padx=(0, 1))
+        rail = tk.Frame(self, bg=white, width=display.dp(176))
+        rail.grid(row=0, column=0, rowspan=3, sticky="ns", padx=display.dp((0, 1)))
         rail.grid_propagate(False)
         tk.Frame(rail, width=1, bg=line).place(relx=1, x=-1, rely=0, relheight=1)
         rail.columnconfigure(0, weight=1)
         rail.rowconfigure(12, weight=1)
         tk.Label(rail, text="非诉网核助手", bg=white, fg=ink,
-                 font=("Microsoft YaHei UI", -18, "bold")).grid(row=0, sticky="w", padx=16, pady=(17, 20))
-        tk.Label(rail, text="当前项目", bg=white, fg=muted, font=self.small).grid(row=1, sticky="w", padx=16)
-        tk.Label(rail, textvariable=self.path, bg=white, fg=ink, wraplength=140, justify="left",
-                 font=self.body, anchor="w", height=2).grid(row=2, sticky="ew", padx=16, pady=(2, 6))
+                 font=display.font("Microsoft YaHei UI", 18, "bold")).grid(row=0, sticky="w", padx=display.dp(16), pady=display.dp((17, 20)))
+        tk.Label(rail, text="当前项目", bg=white, fg=muted, font=self.small).grid(row=1, sticky="w", padx=display.dp(16))
+        tk.Label(rail, textvariable=self.path, bg=white, fg=ink, wraplength=display.dp(140), justify="left",
+                 font=self.body, anchor="w", height=2).grid(row=2, sticky="ew", padx=display.dp(16), pady=display.dp((2, 6)))
         self.button(rail, "打开项目", self.choose_project, "open_project", row=3, column=0).grid_configure(
-            sticky="ew", padx=16, pady=(0, 22))
-        tk.Frame(rail, height=1, bg=line).grid(row=4, sticky="ew", padx=16, pady=(0, 12))
+            sticky="ew", padx=display.dp(16), pady=display.dp((0, 22)))
+        tk.Frame(rail, height=1, bg=line).grid(row=4, sticky="ew", padx=display.dp(16), pady=display.dp((0, 12)))
         self.nav = []
         self.pages = ("核查清单", "待我处理", "证据与底稿", "商业数据设置", "核查渠道说明")
         for i, title in enumerate(self.pages):
-            b = tk.Button(rail, text=f"{i+1}    {title}", anchor="w", padx=11, pady=10,
+            b = tk.Button(rail, text=f"{i+1}    {title}", anchor="w", padx=display.dp(11), pady=display.dp(10),
                           relief="flat", bd=0, bg=white, fg=muted, font=self.body,
                           highlightthickness=1, highlightbackground=white, highlightcolor=blue,
                           activebackground="#E9F0FC", activeforeground=blue,
                           command=lambda n=i: self.navigate(n))
-            b.grid(row=5+i+(1 if i>=3 else 0), column=0, sticky="ew", padx=9, pady=2)
+            b.grid(row=5+i+(1 if i>=3 else 0), column=0, sticky="ew", padx=display.dp(9), pady=display.dp(2))
             b.bind("<Return>", lambda e: e.widget.invoke())
             self.root.bind(f"<Alt-Key-{i+1}>", lambda e, n=i: "break" if self.home.visible else self.navigate(n), add="+")
             self.nav.append(b)
         self.advanced_nav_open=False
         self.advanced_nav_button=tk.Button(rail,text="高级工具  ▸",anchor="w",font=self.small,bg=white,fg=muted,
-            relief="flat",bd=0,padx=14,pady=8,highlightthickness=1,highlightbackground=white,
+            relief="flat",bd=0,padx=display.dp(14),pady=display.dp(8),highlightthickness=1,highlightbackground=white,
             highlightcolor=blue,activebackground="#E9F0FC",command=self.toggle_advanced_nav)
-        self.advanced_nav_button.grid(row=8,column=0,sticky="ew",padx=9,pady=(12,2))
+        self.advanced_nav_button.grid(row=8,column=0,sticky="ew",padx=display.dp(9),pady=display.dp((12,2)))
         for b in self.nav[3:]:b.grid_remove()
         tk.Label(rail, text="本机工作区   ·   F6 导航", font=self.small, bg=white, fg=muted).grid(
-            row=13, sticky="w", padx=18, pady=16)
-        head = tk.Frame(self, bg=white, padx=16, pady=10)
+            row=13, sticky="w", padx=display.dp(18), pady=display.dp(16))
+        head = tk.Frame(self, bg=white, padx=display.dp(16), pady=display.dp(10))
         head.grid(row=0, column=1, sticky="ew")
         head.columnconfigure(1, weight=1)
-        self.title_label = tk.Label(head, bg=white, fg=ink, font=("Microsoft YaHei UI", -20, "bold"))
+        self.title_label = tk.Label(head, bg=white, fg=ink, font=display.font("Microsoft YaHei UI", 20, "bold"))
         self.title_label.grid(row=0, column=0, sticky="w")
         self.header_context = tk.StringVar(value="未选择事项")
         self.context_label = tk.Label(head, textvariable=self.header_context, width=1, anchor="w",
                                       font=self.small, bg=white, fg=muted)
-        self.context_label.grid(row=0, column=1, sticky="ew", padx=16)
+        self.context_label.grid(row=0, column=1, sticky="ew", padx=display.dp(16))
         self.button(head, "刷新", self.refresh, "refresh", row=0, column=2).configure(style="Desk.Command.TButton", width=6)
         # Keep command widgets and their state gates; folded menus invoke the same controls.
         self.commands = ttk.Frame(self)
@@ -398,13 +399,13 @@ class Workbench(ttk.Frame):
         if importlib.util.find_spec("lztcore.case_import_ui") is None:
             self.buttons["case_import"].configure(state="disabled")
         self.import_menu = self.menu_button(head, "项目导入", ("import", "case_import", "case_stage", None, "new_demo"))
-        self.import_menu.grid(row=0, column=3, padx=6)
+        self.import_menu.grid(row=0, column=3, padx=display.dp(6))
         self.export_menu = self.menu_button(head, "导出", ("export_office", "export", None,
                                                            "export_historical", "export_historical_json"))
         self.export_menu.grid(row=0, column=4)
         self.overview_button = ttk.Button(head, text="项目总览", command=self.show_home)
         self.overview_button.configure(style="Desk.Command.TButton", width=10)
-        self.overview_button.grid(row=0, column=5, padx=(6, 0))
+        self.overview_button.grid(row=0, column=5, padx=display.dp((6, 0)))
         border = tk.Frame(self, bg=white)
         border.grid(row=1, column=1, sticky="nsew")
         self.tabs = ttk.Notebook(border, style="Desk.TNotebook", takefocus=False)
@@ -418,14 +419,14 @@ class Workbench(ttk.Frame):
         self.root.bind("<F6>", lambda e: self.nav[self.tabs.index("current")].focus_set(), add="+")
         self.sync_nav()
         footer = tk.Frame(self, bg=white)
-        footer.grid(row=2, column=1, sticky="ew", padx=16, pady=8)
+        footer.grid(row=2, column=1, sticky="ew", padx=display.dp(16), pady=display.dp(8))
         footer.columnconfigure(0, weight=1)
         notice = tk.Label(footer, textvariable=self.status, anchor="w", justify="left",
-                          font=self.small, bg=white, fg=muted, wraplength=700)
+                          font=self.small, bg=white, fg=muted, wraplength=display.dp(700))
         notice.grid(row=0, column=0, sticky="ew")
         notice.bind("<Configure>", lambda e: notice.configure(wraplength=max(150, e.width-8)))
         tk.Label(footer, text="本人认证  ·  拒绝或限流即停  ·  结果待复核",
-                 font=self.small, bg=white, fg="#8A4B0F").grid(row=0, column=1, padx=(12, 0))
+                 font=self.small, bg=white, fg="#8A4B0F").grid(row=0, column=1, padx=display.dp((12, 0)))
         self.update_selection_controls()
 
     def set_advanced_nav(self, visible):
@@ -473,12 +474,12 @@ class Workbench(ttk.Frame):
         for i, b in enumerate(self.nav):
             b.configure(bg="#E9F0FC" if i == index else "#FFFFFF",
                         fg="#2456A6" if i == index else "#596778",
-                        font=("Microsoft YaHei UI", -14, "bold" if i == index else "normal"))
+                        font=display.font("Microsoft YaHei UI", 14, "bold" if i == index else "normal"))
         if index == 0:
             self.show_detail()
 
     def menu_button(self, parent, title, keys):
-        button = ttk.Menubutton(parent, text=title, style="Desk.TMenubutton", padding=(8,5), takefocus=True)
+        button = ttk.Menubutton(parent, text=title, style="Desk.TMenubutton", padding=display.dp((8,5)), takefocus=True)
         menu = tk.Menu(button, tearoff=False, font=self.body)
         def populate():
             menu.delete(0, "end")
@@ -557,27 +558,27 @@ class Workbench(ttk.Frame):
         left.grid(row=0, column=0, sticky="nsew")
         left.columnconfigure(0, weight=1)
         left.rowconfigure(2, weight=1)
-        ttk.Label(left, text="核查任务", font=self.heading).grid(row=0, column=0, sticky="w", padx=16, pady=(15, 8))
+        ttk.Label(left, text="核查任务", font=self.heading).grid(row=0, column=0, sticky="w", padx=display.dp(16), pady=display.dp((15, 8)))
         self.count = ttk.Label(left, font=self.small, foreground="#596778")
-        self.count.grid(row=0, column=0, sticky="e", padx=16, pady=(15, 8))
+        self.count.grid(row=0, column=0, sticky="e", padx=display.dp(16), pady=display.dp((15, 8)))
         search = ttk.Frame(left)
-        search.grid(row=1, column=0, columnspan=2, sticky="ew", padx=16, pady=(2, 14))
+        search.grid(row=1, column=0, columnspan=2, sticky="ew", padx=display.dp(16), pady=display.dp((2, 14)))
         search.columnconfigure(1, weight=1)
         ttk.Label(search, text="搜索", foreground="#596778").grid(row=0, column=0)
         self.query = tk.StringVar()
         self.find = ttk.Entry(search, textvariable=self.query, width=10)
-        self.find.grid(row=0, column=1, sticky="ew", padx=8)
+        self.find.grid(row=0, column=1, sticky="ew", padx=display.dp(8))
         self.state_filter = tk.StringVar(value="全部状态")
         choices = ["全部状态", "待审核", "待我处理", "待安排", "待查", "待取证", "待返还", "待复核", "暂停/待核"]
         picker = ttk.Combobox(search, values=choices, textvariable=self.state_filter, state="readonly", width=10)
         picker.grid(row=0, column=2)
-        ttk.Button(search, text="重置", width=4, command=self.clear_filters).grid(row=0, column=3, padx=(8, 0))
+        ttk.Button(search, text="重置", width=4, command=self.clear_filters).grid(row=0, column=3, padx=display.dp((8, 0)))
         cols = ("site","matter","name","review","state","step","next")
         self.tree = ttk.Treeview(left, columns=cols, displaycolumns=("name","site","review","state"),
                                 show="headings", selectmode="browse", height=6, style="Queue.Treeview")
         for c, title, w in zip(("name","site","review","state"), ("主体与事项","核查渠道","拟查审核","核查阶段"), (220,110,86,116)):
             self.tree.heading(c, text=title, anchor="w")
-            self.tree.column(c, width=w, minwidth=62, stretch=c in ("name","site"))
+            self.tree.column(c, width=w, minwidth=display.dp(62), stretch=c in ("name","site"))
         self.tree.grid(row=2, column=0, sticky="nsew")
         sc = ttk.Scrollbar(left, command=self.tree.yview)
         sc.grid(row=2, column=1, sticky="ns")
@@ -596,11 +597,11 @@ class Workbench(ttk.Frame):
         self.state_filter.trace_add("write", self.filter_queue)
         self.empty = ttk.Label(left, font=self.body, foreground="#596778")
         ttk.Label(left, text="Ctrl+F  搜索主体、编号或事项     ↓  选任务     Enter  看详情",
-                  font=self.small, foreground="#596778").grid(row=3, column=0, sticky="w", padx=16, pady=14)
+                  font=self.small, foreground="#596778").grid(row=3, column=0, sticky="w", padx=display.dp(16), pady=display.dp(14))
         from .batch_review_ui import BatchReviewPanel
         self.batch_panel=BatchReviewPanel(f,self)
         self.button(left,"同批拟查范围复核",self.batch_panel.show,"batch_review",row=4,column=0)
-        self.buttons["batch_review"].grid_configure(sticky="w",padx=16,pady=(0,10))
+        self.buttons["batch_review"].grid_configure(sticky="w",padx=display.dp(16),pady=display.dp((0,10)))
         tk.Frame(f, bg="#D8DFE7", width=1).grid(row=0, column=1, sticky="ns")
         right = ttk.Frame(f)
         right.grid(row=0, column=2, sticky="nsew")
@@ -608,7 +609,7 @@ class Workbench(ttk.Frame):
         right.rowconfigure(0, weight=1)
         self.details = tk.Text(right, height=5, width=20, wrap="char", takefocus=True, state="disabled",
                                font=self.body, foreground="#1D2632", background="white", relief="flat",
-                               padx=18, pady=14, spacing3=4, highlightthickness=1, highlightbackground="white",
+                               padx=display.dp(18), pady=display.dp(14), spacing3=display.dp(4), highlightthickness=1, highlightbackground="white",
                                highlightcolor="#2456A6", selectbackground="#D6E6FA", selectforeground="#1D2632")
         self.details.grid(row=0, column=0, sticky="nsew")
         scroll = ttk.Scrollbar(right, command=self.details.yview)
@@ -616,23 +617,23 @@ class Workbench(ttk.Frame):
         self.details.configure(yscrollcommand=scroll.set)
         self.details.bind("<Escape>", lambda e: self.tree.focus_set())
         self.details.bind("<Tab>", lambda e: self.focus_primary())
-        self.details.tag_configure("title", font=("Microsoft YaHei UI",-20,"bold"), spacing1=3, spacing3=6)
-        self.details.tag_configure("longname", font=self.body, spacing1=3, spacing3=6)
+        self.details.tag_configure("title", font=display.font("Microsoft YaHei UI", 20, "bold"), spacing1=display.dp(3), spacing3=display.dp(6))
+        self.details.tag_configure("longname", font=self.body, spacing1=display.dp(3), spacing3=display.dp(6))
         self.details.tag_configure("caption", font=self.small, foreground="#596778")
-        self.details.tag_configure("section", font=self.heading, spacing1=13, spacing3=7)
+        self.details.tag_configure("section", font=self.heading, spacing1=display.dp(13), spacing3=display.dp(7))
         self.details.tag_configure("risk", foreground="#8A4B0F")
         self.details.tag_configure("muted", foreground="#596778")
         self.details.tag_configure("accent", foreground="#2456A6")
         self.details.tag_configure("fact", tabs=("84",), lmargin2=84)
-        self.details.tag_configure("mono", font=("Consolas",-13), foreground="#596778")
+        self.details.tag_configure("mono", font=display.font("Consolas", 13), foreground="#596778")
         tk.Frame(right, bg="#D8DFE7", height=1).grid(row=1, column=0, columnspan=2, sticky="ew")
-        box = ttk.Frame(right, padding=(14,10))
+        box = ttk.Frame(right, padding=display.dp((14,10)))
         box.grid(row=2, column=0, columnspan=2, sticky="ew")
         box.columnconfigure(1, weight=1)
         ttk.Label(box, text="核查渠道", foreground="#596778").grid(row=0,column=0)
         self.site_labels={info["name"]+" | "+key:key for key,info in self.catalog.items()}
         self.site_combo=ttk.Combobox(box,textvariable=self.site_display,values=sorted(self.site_labels),state="readonly",width=12)
-        self.site_combo.grid(row=0,column=1,sticky="ew",padx=8)
+        self.site_combo.grid(row=0,column=1,sticky="ew",padx=display.dp(8))
         self.site_combo.bind("<<ComboboxSelected>>",self.on_site_combo)
         self.route_label=tk.StringVar(value="")
         for key, title, fn in (
@@ -653,15 +654,15 @@ class Workbench(ttk.Frame):
                      state="readonly",width=12).grid(row=0,column=0,sticky="ew")
         self.button(self.pause_panel,"暂停本站",self.pause,"pause",row=0,column=1)
         actions = ttk.Frame(box)
-        actions.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(10,0))
+        actions.grid(row=2, column=0, columnspan=3, sticky="ew", pady=display.dp((10,0)))
         actions.columnconfigure(1,weight=1)
         self.more = self.menu_button(actions,"更多操作",("opened","submitted","open_site",None,"approve","add",
             "claim","release","refresh_binding","wait_resume",None,"manual_public","receipt","technical_review"))
         self.more.grid(row=0,column=0)
         self.more.bind("<Escape>", lambda e: self.tree.focus_set())
         self.primary=tk.Button(actions,bg="#2456A6",fg="white",activebackground="#1B447F",
-                               activeforeground="white",font=("Microsoft YaHei UI",-14,"bold"),
-                               relief="flat",bd=0,padx=13,pady=8,highlightcolor="#1B447F",
+                               activeforeground="white",font=display.font("Microsoft YaHei UI", 14, "bold"),
+                               relief="flat",bd=0,padx=display.dp(13),pady=display.dp(8),highlightcolor="#1B447F",
                                highlightbackground="white",highlightthickness=2,command=self.do_primary)
         self.primary.grid(row=0,column=1,sticky="e")
         self.primary.bind("<Return>",lambda e:self.primary.invoke())
@@ -739,7 +740,7 @@ class Workbench(ttk.Frame):
         self.empty.grid_remove()
         if not visible:
             self.empty.configure(text="未打开项目" if not self.p else "暂无任务" if not self.rows else "未找到匹配事项")
-            self.empty.grid(row=2,column=0,pady=(100,0),sticky="n")
+            self.empty.grid(row=2,column=0,pady=display.dp((100,0)),sticky="n")
         if not self.tree.selection():
             self.show_detail()
 
@@ -861,7 +862,7 @@ class Workbench(ttk.Frame):
             elif j.get("next"):
                 line(j["next"],"muted")
             if same and j["state"]=="claimed" and self.site.get():
-                self.pause_panel.grid(row=1,column=0,columnspan=3,sticky="ew",pady=(6,0))
+                self.pause_panel.grid(row=1,column=0,columnspan=3,sticky="ew",pady=display.dp((6,0)))
             fact("事项登记",f'{j["registrations"]} 件   ·   未登记不代表查无',"muted")
             if self.expanded:
                 line("审核版本","section")
@@ -877,27 +878,27 @@ class Workbench(ttk.Frame):
         d.yview_moveto(0)
 
     def field(self,parent,label,var,row,width=48,state="normal",show=None):
-        ttk.Label(parent,text=label).grid(row=row,column=0,sticky="w",pady=3)
+        ttk.Label(parent,text=label).grid(row=row,column=0,sticky="w",pady=display.dp(3))
         entry=ttk.Entry(parent,textvariable=var,width=width,state=state,show=show or "")
-        entry.grid(row=row,column=1,columnspan=2,sticky="we",pady=3)
+        entry.grid(row=row,column=1,columnspan=2,sticky="we",pady=display.dp(3))
         return entry
 
     def guide_section(self, parent, title, row):
         sec=ttk.LabelFrame(parent,text=title,style="Section.TLabelframe")
-        sec.grid(row=row,column=0,columnspan=4,sticky="ew",pady=(9,4))
+        sec.grid(row=row,column=0,columnspan=4,sticky="ew",pady=display.dp((9,4)))
         sec.columnconfigure(1,weight=1)
         return sec
 
     def guide_header(self, f, title, all_var, stage_var, hint_var):
         f.columnconfigure(0,weight=1)
         top=ttk.Frame(f)
-        top.grid(row=0,column=0,columnspan=4,sticky="ew",pady=(0,4))
+        top.grid(row=0,column=0,columnspan=4,sticky="ew",pady=display.dp((0,4)))
         top.columnconfigure(0,weight=1)
         ttk.Label(top,textvariable=stage_var,font=self.heading,foreground="#2456A6").grid(row=0,column=0,sticky="w")
         ttk.Checkbutton(top,text="高级选项 · 全部字段",variable=all_var,
                         command=self.update_guides).grid(row=0,column=1,sticky="e")
-        ttk.Label(top,textvariable=hint_var,foreground="#596778",wraplength=1040).grid(
-            row=1,column=0,columnspan=2,sticky="ew",pady=(3,2))
+        ttk.Label(top,textvariable=hint_var,foreground="#596778",wraplength=display.dp(1040)).grid(
+            row=1,column=0,columnspan=2,sticky="ew",pady=display.dp((3,2)))
 
     def build_auth(self,f):
         self.auth_all=tk.BooleanVar()
@@ -908,35 +909,35 @@ class Workbench(ttk.Frame):
         self._auth_return_view_pin=None
         style=ttk.Style(self)
         style.configure("AuthQuiet.TButton",background="#FFFFFF",foreground="#596778",
-                        lightcolor="#FFFFFF",darkcolor="#FFFFFF",bordercolor="#FFFFFF",padding=(10,6))
+                        lightcolor="#FFFFFF",darkcolor="#FFFFFF",bordercolor="#FFFFFF",padding=display.dp((10,6)))
         style.map("AuthQuiet.TButton",bordercolor=[("focus","#2456A6"),("active","#D8DFE7")],
                   background=[("active","#F4F6F8"),("pressed","#E9F0FC")])
         f.columnconfigure(0,weight=1)
-        body=ttk.Frame(f,padding=(20,30,20,10));body.grid(row=0,column=0,sticky="n")
-        body.columnconfigure(0,weight=1,minsize=720)
+        body=ttk.Frame(f,padding=display.dp((20,30,20,10)));body.grid(row=0,column=0,sticky="n")
+        body.columnconfigure(0,weight=1,minsize=display.dp(720))
         f.bind("<Configure>",lambda e:body.columnconfigure(0,minsize=max(400,min(720,e.width-52))),add="+")
-        top=ttk.Frame(body);top.grid(row=0,column=0,sticky="ew",pady=(0,16));top.columnconfigure(0,weight=1)
-        ttk.Label(top,textvariable=self.auth_stage,font=("Microsoft YaHei UI",-25,"bold"),
-                  wraplength=720,foreground="#1D2632").grid(row=0,column=0,sticky="w")
+        top=ttk.Frame(body);top.grid(row=0,column=0,sticky="ew",pady=display.dp((0,16)));top.columnconfigure(0,weight=1)
+        ttk.Label(top,textvariable=self.auth_stage,font=display.font("Microsoft YaHei UI", 25, "bold"),
+                  wraplength=display.dp(720),foreground="#1D2632").grid(row=0,column=0,sticky="w")
         ttk.Checkbutton(top,text="办理详情 / 高级",variable=self.auth_all,
-                        command=self.update_guides).grid(row=0,column=1,sticky="ne",padx=(18,0))
-        ttk.Label(top,textvariable=self.auth_hint,foreground="#596778",wraplength=760).grid(
-            row=1,column=0,columnspan=2,sticky="w",pady=(7,0))
+                        command=self.update_guides).grid(row=0,column=1,sticky="ne",padx=display.dp((18,0)))
+        ttk.Label(top,textvariable=self.auth_hint,foreground="#596778",wraplength=display.dp(760)).grid(
+            row=1,column=0,columnspan=2,sticky="w",pady=display.dp((7,0)))
 
-        card=ttk.Frame(body);card.grid(row=1,column=0,sticky="ew",pady=(0,12))
+        card=ttk.Frame(body);card.grid(row=1,column=0,sticky="ew",pady=display.dp((0,12)))
         card.columnconfigure(0,weight=1)
-        ttk.Label(card,textvariable=self.auth_context_line,font=("Microsoft YaHei UI",-16),
-                  wraplength=710).grid(row=0,column=0,sticky="w")
-        ttk.Label(card,textvariable=self.auth_context_meta,foreground="#596778",wraplength=710).grid(row=1,column=0,sticky="w",pady=(4,0))
+        ttk.Label(card,textvariable=self.auth_context_line,font=display.font("Microsoft YaHei UI", 16),
+                  wraplength=display.dp(710)).grid(row=0,column=0,sticky="w")
+        ttk.Label(card,textvariable=self.auth_context_meta,foreground="#596778",wraplength=display.dp(710)).grid(row=1,column=0,sticky="w",pady=display.dp((4,0)))
         self.auth_card_origin=tk.StringVar(value="未选择")
         self.auth_card_entry=tk.StringVar(value="")
         self.auth_card_detail=tk.StringVar(value="请先选择并审核事项；网站凭据只由本人在原站处理。")
-        ttk.Label(card,textvariable=self.auth_card_origin,foreground="#596778",wraplength=710).grid(row=2,column=0,sticky="w",pady=(6,0))
-        ttk.Separator(card,orient="horizontal").grid(row=3,column=0,sticky="ew",pady=(12,0))
-        ttk.Label(body,textvariable=self.auth_risk,foreground="#8A4B0F",wraplength=760).grid(row=2,column=0,sticky="w",pady=(0,14))
+        ttk.Label(card,textvariable=self.auth_card_origin,foreground="#596778",wraplength=display.dp(710)).grid(row=2,column=0,sticky="w",pady=display.dp((6,0)))
+        ttk.Separator(card,orient="horizontal").grid(row=3,column=0,sticky="ew",pady=display.dp((12,0)))
+        ttk.Label(body,textvariable=self.auth_risk,foreground="#8A4B0F",wraplength=display.dp(760)).grid(row=2,column=0,sticky="w",pady=display.dp((0,14)))
 
-        prep=ttk.Frame(body);prep.grid(row=3,column=0,sticky="ew",pady=(0,12));prep.columnconfigure(1,weight=1)
-        ttk.Label(prep,text="核对办理信息",font=self.heading).grid(row=0,column=0,columnspan=4,sticky="w",pady=(0,6))
+        prep=ttk.Frame(body);prep.grid(row=3,column=0,sticky="ew",pady=display.dp((0,12)));prep.columnconfigure(1,weight=1)
+        ttk.Label(prep,text="核对办理信息",font=self.heading).grid(row=0,column=0,columnspan=4,sticky="w",pady=display.dp((0,6)))
         self.field(prep,"查询类别",self.category,1,width=30)
         details=ttk.Frame(prep); details.grid(row=2,column=0,columnspan=4,sticky="ew")
         details.columnconfigure(1,weight=1)
@@ -949,7 +950,7 @@ class Workbench(ttk.Frame):
                                        if key==self.identity_source.get()),"来源待核"))
         self.identity_source.trace_add("write",sync_identity);sync_identity()
         identity_box=ttk.Combobox(details,textvariable=identity_display,values=list(identity_labels),state="readonly",width=20)
-        identity_box.grid(row=1,column=1,sticky="w",pady=3)
+        identity_box.grid(row=1,column=1,sticky="w",pady=display.dp(3))
         identity_box.bind("<<ComboboxSelected>>",lambda e:self.identity_source.set(identity_labels[identity_display.get()]))
         self.auth_company_fields=details
         timing=ttk.Frame(prep);timing.grid(row=3,column=0,columnspan=4,sticky="ew")
@@ -957,61 +958,61 @@ class Workbench(ttk.Frame):
         self.field(timing,"一次性交接有效秒数 30–1800",self.ttl,0,18)
         self.auth_timing_fields=timing
         ttk.Checkbutton(prep,text="已独立审核主体、事项、期间、代码及本人正常访问的权限，明确同意该任务交接",
-                        variable=self.consent).grid(row=4,column=0,columnspan=4,sticky="w",pady=(8,6))
+                        variable=self.consent).grid(row=4,column=0,columnspan=4,sticky="w",pady=display.dp((8,6)))
         row=ttk.Frame(prep);row.grid(row=5,column=0,columnspan=4,sticky="w")
         self.button(row,"生成办理页",self.prepare,"prepare",row=0,column=0).configure(style="Action.TButton")
         self.button(row,"恢复未完成办理",self.recover,"recover",row=0,column=1).configure(style="AuthQuiet.TButton")
         self.auth_prepare_panel=prep
 
-        runs=ttk.Frame(body);runs.grid(row=4,column=0,sticky="ew",pady=(0,12));runs.columnconfigure(1,weight=1)
+        runs=ttk.Frame(body);runs.grid(row=4,column=0,sticky="ew",pady=display.dp((0,12)));runs.columnconfigure(1,weight=1)
         self.auth_run_label=ttk.Label(runs,text="选择办理记录")
         self.auth_run_label.grid(row=0,column=0,sticky="w")
         self.run_combo=ttk.Combobox(runs,textvariable=self.run,state="readonly",width=33)
-        self.run_combo.grid(row=0,column=1,columnspan=2,sticky="w",padx=6)
+        self.run_combo.grid(row=0,column=1,columnspan=2,sticky="w",padx=display.dp(6))
         self.run_combo.bind("<<ComboboxSelected>>",self.on_run)
         self.auth_run_summary=tk.StringVar()
-        self.auth_run_note=ttk.Label(runs,textvariable=self.auth_run_summary,wraplength=760,foreground="#596778")
-        self.auth_run_note.grid(row=1,column=0,columnspan=4,sticky="w",pady=3)
-        self.auth_run_raw=ttk.Label(runs,textvariable=self.run_view,wraplength=760,foreground="#596778")
-        self.auth_run_raw.grid(row=2,column=0,columnspan=4,sticky="w",pady=3)
+        self.auth_run_note=ttk.Label(runs,textvariable=self.auth_run_summary,wraplength=display.dp(760),foreground="#596778")
+        self.auth_run_note.grid(row=1,column=0,columnspan=4,sticky="w",pady=display.dp(3))
+        self.auth_run_raw=ttk.Label(runs,textvariable=self.run_view,wraplength=display.dp(760),foreground="#596778")
+        self.auth_run_raw.grid(row=2,column=0,columnspan=4,sticky="w",pady=display.dp(3))
         actions=ttk.Frame(runs);actions.grid(row=3,column=0,columnspan=4,sticky="w")
         self.button(actions,"打开办理页（含官网入口）",self.open_auth_page,"open_local",row=0,column=0).configure(style="Action.TButton")
         self.auth_show_return=ttk.Button(actions,text="我已办理，继续",command=lambda:self.action(self.show_auth_return))
-        self.auth_show_return.grid(row=0,column=1,sticky="w",padx=(8,0))
+        self.auth_show_return.grid(row=0,column=1,sticky="w",padx=display.dp((8,0)))
         self.auth_open_actions=actions
-        admin=ttk.Frame(runs);admin.grid(row=4,column=0,columnspan=4,sticky="w",pady=(5,0))
+        admin=ttk.Frame(runs);admin.grid(row=4,column=0,columnspan=4,sticky="w",pady=display.dp((5,0)))
         self.button(admin,"取消待办理记录",self.cancel,"cancel",row=0,column=0).configure(style="AuthQuiet.TButton")
         self.button(admin,"刷新办理记录",self.refresh_runs,"refresh_runs",row=0,column=1).configure(style="AuthQuiet.TButton")
         self.auth_admin_actions=admin
         self.auth_run_panel=runs
 
-        ret=ttk.Frame(body);ret.grid(row=5,column=0,sticky="ew",pady=(0,12));ret.columnconfigure(1,weight=1)
-        ttk.Label(ret,text="核对已完成的办理",font=self.heading).grid(row=0,column=0,columnspan=4,sticky="w",pady=(0,8))
+        ret=ttk.Frame(body);ret.grid(row=5,column=0,sticky="ew",pady=display.dp((0,12)));ret.columnconfigure(1,weight=1)
+        ttk.Label(ret,text="核对已完成的办理",font=self.heading).grid(row=0,column=0,columnspan=4,sticky="w",pady=display.dp((0,8)))
         self.field(ret,"官网地址（精确来源）",self.origin,1,width=40)
         self.field(ret,"本地办理确认字符串（非验证码）",self.token,2,40,show="*")
         ttk.Checkbutton(ret,text="本人已在官网完成实际办理，并核对主体及本项任务（非程序验证登录）",
-                        variable=self.confirm_return).grid(row=3,column=0,columnspan=4,sticky="w",pady=(10,5))
+                        variable=self.confirm_return).grid(row=3,column=0,columnspan=4,sticky="w",pady=display.dp((10,5)))
         self.button(ret,"本人已办理 · 继续本项",self.resume,"resume",row=4,column=0).configure(style="Action.TButton")
         self.auth_return_panel=ret
 
-        nav=ttk.Frame(body);nav.grid(row=6,column=0,sticky="w",pady=(2,8))
+        nav=ttk.Frame(body);nav.grid(row=6,column=0,sticky="w",pady=display.dp((2,8)))
         self.auth_back=ttk.Button(nav,text="返回核查清单",style="AuthQuiet.TButton",command=lambda:self.navigate(0))
-        self.auth_back.grid(row=0,column=1,sticky="w",padx=(12,0))
+        self.auth_back.grid(row=0,column=1,sticky="w",padx=display.dp((12,0)))
         self.auth_to_evidence=ttk.Button(nav,text="前往证据与底稿",command=lambda:self.navigate(2))
         self.auth_to_evidence.grid(row=0,column=0,sticky="w")
         self._auth_continue_pin=None;self._auth_continue_rendered=None
         self.auth_next=ttk.Button(nav,text="认领本项",style="Action.TButton",command=lambda:self.action(self.auth_next_action))
         self.auth_next.grid(row=0,column=0,sticky="w");self.auth_next.grid_remove()
 
-        advanced=ttk.Frame(body);advanced.grid(row=7,column=0,sticky="ew",pady=(10,0))
+        advanced=ttk.Frame(body);advanced.grid(row=7,column=0,sticky="ew",pady=display.dp((10,0)))
         advanced.columnconfigure(1,weight=1)
-        ttk.Separator(advanced,orient="horizontal").grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,10))
-        ttk.Label(advanced,text="办理来源与详细说明",font=self.heading).grid(row=1,column=0,columnspan=2,sticky="w",pady=(0,8))
+        ttk.Separator(advanced,orient="horizontal").grid(row=0,column=0,columnspan=2,sticky="ew",pady=display.dp((0,10)))
+        ttk.Label(advanced,text="办理来源与详细说明",font=self.heading).grid(row=1,column=0,columnspan=2,sticky="w",pady=display.dp((0,8)))
         self.auth_url_label=ttk.Label(advanced,text="官网入口（仅供核对）")
         self.auth_url_label.grid(row=2,column=0,sticky="w")
         self.auth_card_url=ttk.Entry(advanced,textvariable=self.auth_card_entry,state="readonly",width=48)
-        self.auth_card_url.grid(row=2,column=1,sticky="ew",padx=(8,0),pady=3)
-        ttk.Label(advanced,textvariable=self.auth_card_detail,foreground="#8A4B0F",wraplength=760).grid(row=3,column=0,columnspan=2,sticky="w",pady=(6,0))
+        self.auth_card_url.grid(row=2,column=1,sticky="ew",padx=display.dp((8,0)),pady=display.dp(3))
+        ttk.Label(advanced,textvariable=self.auth_card_detail,foreground="#8A4B0F",wraplength=display.dp(760)).grid(row=3,column=0,columnspan=2,sticky="w",pady=display.dp((6,0)))
         self.auth_details_panel=advanced
         self.refresh_auth_card()
 
@@ -1035,20 +1036,20 @@ class Workbench(ttk.Frame):
         self.evidence_hint=tk.StringVar()
         self.guide_header(f,"证据与底稿",self.evidence_all,self.evidence_stage,self.evidence_hint)
         summary=self.guide_section(f,"当前事项与交接",1)
-        ttk.Label(summary,textvariable=self.selection,wraplength=1040).grid(row=0,column=0,columnspan=4,sticky="w")
+        ttk.Label(summary,textvariable=self.selection,wraplength=display.dp(1040)).grid(row=0,column=0,columnspan=4,sticky="w")
         self.evidence_run_summary=tk.StringVar()
-        ttk.Label(summary,textvariable=self.evidence_run_summary,foreground="#174b6a",wraplength=1040).grid(row=1,column=0,columnspan=4,sticky="ew",pady=3)
-        self.evidence_run_raw=ttk.Label(summary,textvariable=self.run_view,foreground="#596778",wraplength=1040)
-        self.evidence_run_raw.grid(row=3,column=0,columnspan=4,sticky="ew",pady=3)
+        ttk.Label(summary,textvariable=self.evidence_run_summary,foreground="#174b6a",wraplength=display.dp(1040)).grid(row=1,column=0,columnspan=4,sticky="ew",pady=display.dp(3))
+        self.evidence_run_raw=ttk.Label(summary,textvariable=self.run_view,foreground="#596778",wraplength=display.dp(1040))
+        self.evidence_run_raw.grid(row=3,column=0,columnspan=4,sticky="ew",pady=display.dp(3))
         nav=ttk.Frame(summary);nav.grid(row=2,column=0,columnspan=4,sticky="w")
         self.evidence_to_auth=ttk.Button(nav,text="去待我处理",command=lambda:self.navigate(1))
-        self.evidence_to_auth.grid(row=0,column=0,padx=(0,8))
+        self.evidence_to_auth.grid(row=0,column=0,padx=display.dp((0,8)))
         self.evidence_to_queue=ttk.Button(nav,text="返回核查清单核对状态",command=lambda:self.navigate(0))
         self.evidence_to_queue.grid(row=0,column=1)
 
         capture=self.guide_section(f,"1  整理本次查询材料",2)
         ttk.Label(capture,text="选择本次查询原件，并记录实际发现的内容；不能以预期结果代替原件。",
-                  wraplength=1030).grid(row=0,column=0,columnspan=4,sticky="w",pady=(0,4))
+                  wraplength=display.dp(1030)).grid(row=0,column=0,columnspan=4,sticky="w",pady=display.dp((0,4)))
         intake=self.button(capture,"添加查询材料",self.open_intake,"intake",row=1,column=0)
         intake.configure(style="Action.TButton")
         if importlib.util.find_spec("lztcore.intake") is None:
@@ -1060,7 +1061,7 @@ class Workbench(ttk.Frame):
         select=self.guide_section(f,"2  选择本次材料清单",3)
         ttk.Label(select,text="本次办理生成的材料清单").grid(row=0,column=0,sticky="w")
         self.bundles=ttk.Combobox(select,textvariable=self.bundle,state="readonly",width=34)
-        self.bundles.grid(row=0,column=1,columnspan=2,sticky="ew",padx=6)
+        self.bundles.grid(row=0,column=1,columnspan=2,sticky="ew",padx=display.dp(6))
         self.bundles.bind("<<ComboboxSelected>>",self.select_bundle)
         self.button(select,"刷新清单列表",self.refresh_bundles,"refresh_bundles",row=0,column=3)
         advanced_path=ttk.Frame(select);advanced_path.grid(row=1,column=0,columnspan=4,sticky="ew")
@@ -1074,7 +1075,7 @@ class Workbench(ttk.Frame):
 
         confirm=self.guide_section(f,"3  核对材料及范围，提交复核",4)
         ttk.Checkbutton(confirm,text="本人已核对真实查询主体、期间、类别、同次原始证据与页数；不推定真实性或查无",
-                        variable=self.confirm_evidence).grid(row=0,column=0,columnspan=4,sticky="w",pady=3)
+                        variable=self.confirm_evidence).grid(row=0,column=0,columnspan=4,sticky="w",pady=display.dp(3))
         self.button(confirm,"确认材料并提交复核",self.accept,"accept",row=1,column=0).configure(style="Action.TButton")
         self.evidence_confirm_panel=confirm
 
@@ -1082,11 +1083,11 @@ class Workbench(ttk.Frame):
         self.button(audit,"复核归档摘要",self.audit,"audit",row=0,column=0)
         self.evidence_audit_panel=audit
         ttk.Label(f,text="交还成功仍为待人工复核。扫描 PDF（本版不含OCR）、文件内容、报告名称、主体与领域、法规适用及实际执行时间须人工确认。",
-                  foreground="#8A4B0F",wraplength=1030).grid(row=6,column=0,columnspan=4,sticky="ew",pady=(8,4))
+                  foreground="#8A4B0F",wraplength=display.dp(1030)).grid(row=6,column=0,columnspan=4,sticky="ew",pady=display.dp((8,4)))
 
         receipt=self.guide_section(f,"高级 · 单篇公开文件",7)
         ttk.Label(receipt,text="对已核准单篇公开文件独立录入原件及回执；不改变核查清单状态，仅形成待人工复核候选。",
-                  wraplength=1000).grid(row=0,column=0,columnspan=4,sticky="w",pady=(0,4))
+                  wraplength=display.dp(1000)).grid(row=0,column=0,columnspan=4,sticky="w",pady=display.dp((0,4)))
         self.button(receipt,"录入单篇公开文件",self.open_receipt,"receipt",row=1,column=0)
         self.manifest.trace_add("write",lambda *_:self.update_guides())
 
@@ -1291,32 +1292,32 @@ class Workbench(ttk.Frame):
         f.columnconfigure(1,weight=1)
         sdk=importlib.util.find_spec("mcp") is not None
         ttk.Label(f,text="可选只读 MCP · 默认不启动 · 供应商账号由操作者自己的授权 Host 管理",
-                  foreground="#9c3f22",wraplength=1040).grid(row=0,column=0,columnspan=3,sticky="w",pady=4)
+                  foreground="#9c3f22",wraplength=display.dp(1040)).grid(row=0,column=0,columnspan=3,sticky="w",pady=display.dp(4))
         ttk.Label(f,text="本机 SDK " + ("可见（仍须自行验证兼容）" if sdk else "未安装；不影响核心工具") +
                   "。公共目录只读；如需项目状态，仅明确授权事项 ID。请勿把客户、凭证或候选文件发送给未获授权的 Host。",
-                  wraplength=1040).grid(row=1,column=0,columnspan=3,sticky="w",pady=4)
+                  wraplength=display.dp(1040)).grid(row=1,column=0,columnspan=3,sticky="w",pady=display.dp(4))
         self.button(f,"查看公开目录与配置示例",self.mcp_public,"mcp_public",row=2,column=0)
         self.button(f,"生成选中事项只读白名单示例",self.mcp_whitelist,"mcp_whitelist",row=2,column=1)
         textbox=ttk.Frame(f);textbox.grid(row=3,column=0,columnspan=3,sticky="nsew")
         textbox.columnconfigure(0,weight=1);textbox.rowconfigure(0,weight=1)
         # Separate scrolling for all normalized candidates (not just first page).
-        self.mcp_text=tk.Text(textbox,width=70,height=12,wrap="word",state="disabled", font=("Consolas",-13), bg="#F8FAFD", fg="#1D2632", relief="flat", padx=10, pady=8)
+        self.mcp_text=tk.Text(textbox,width=70,height=12,wrap="word",state="disabled", font=display.font("Consolas", 13), bg="#F8FAFD", fg="#1D2632", relief="flat", padx=display.dp(10), pady=display.dp(8))
         self.mcp_text.grid(row=0,column=0,sticky="nsew")
         mcp_scroll=ttk.Scrollbar(textbox,orient="vertical",command=self.mcp_text.yview)
         mcp_scroll.grid(row=0,column=1,sticky="ns");self.mcp_text.configure(yscrollcommand=mcp_scroll.set)
         f.rowconfigure(3,weight=1)
-        ttk.Separator(f).grid(row=4,column=0,columnspan=3,sticky="we",pady=6)
-        ttk.Label(f,textvariable=self.selection,wraplength=1040).grid(row=5,column=0,columnspan=3,sticky="w")
+        ttk.Separator(f).grid(row=4,column=0,columnspan=3,sticky="we",pady=display.dp(6))
+        ttk.Label(f,textvariable=self.selection,wraplength=display.dp(1040)).grid(row=5,column=0,columnspan=3,sticky="w")
         ttk.Label(f,text="商业检索由你自己的授权 Host 执行。仅本机选取项目根目录的规范 JSON；不支持直接读取供应商原始文件或账户信息。",
-                  wraplength=1040).grid(row=6,column=0,columnspan=3,sticky="w")
+                  wraplength=display.dp(1040)).grid(row=6,column=0,columnspan=3,sticky="w")
         self.button(f,"选择已核请求 JSON 并准备候选",self.mcp_prepare,"mcp_prepare",row=7,column=0)
         self.field(f,"商业绑定 ID（32位）",self.mcp_binding,8,40)
         self.button(f,"选择本机规范响应并预览",self.mcp_ingest,"mcp_ingest",row=9,column=0)
         commit=self.button(f,"确认当前预览并导入候选",self.mcp_commit,"mcp_commit",row=9,column=1)
         commit.configure(state="disabled", style="Action.TButton")
-        ttk.Label(f,textvariable=self.mcp_status,wraplength=1040,foreground="#174b6a").grid(row=10,column=0,columnspan=3,sticky="w")
+        ttk.Label(f,textvariable=self.mcp_status,wraplength=display.dp(1040),foreground="#174b6a").grid(row=10,column=0,columnspan=3,sticky="w")
         ttk.Label(f,text="任何商业候选独立保存，不登记为官方证据、不推进队列、不认定查无或法律结论。字段格式见 docs/guide/mcp.md。",
-                  wraplength=1040,foreground="#9c3f22").grid(row=11,column=0,columnspan=3,sticky="w",pady=6)
+                  wraplength=display.dp(1040),foreground="#9c3f22").grid(row=11,column=0,columnspan=3,sticky="w",pady=display.dp(6))
 
     def mcp_clear_preview(self):
         self._commercial_preview=None
@@ -1339,8 +1340,8 @@ class Workbench(ttk.Frame):
 
     def mcp_public(self):
         from . import mcp_adapter
-        self.mcp_display({"instructions":"可信 Host 需使用已安装本包和 MCP 的解释器；仅源码时须将工作目录设为可信源码根目录。示例不执行、无外发",
-                          "host_example":{"command":sys.executable,"args":["-B","-X","utf8","-m","lztcore","mcp","serve"]},
+        self.mcp_display({"instructions":runtime_process.mcp_host_hint()+"示例不执行、无外发",
+                          "host_example":runtime_process.mcp_host_example(),
                           "public_catalog":mcp_adapter.site_catalog()})
 
     def mcp_whitelist(self):
@@ -1349,8 +1350,8 @@ class Workbench(ttk.Frame):
         mcp_adapter.task(mcp_adapter.project(p.parent,p.name),matter)
         if not messagebox.askyesno("事项白名单示例","仅生成本机示例，不会启动或写入 Host。可信 Host 如被启动，可读取此事项审核/队列/材料数量（包括项目位置配置）；请确认允许。"):
             return
-        self.mcp_display({"instructions":"本机示例；路径和事项 ID 可能敏感。需使用已安装本包和 MCP 的解释器；仅源码时须将工作目录设为可信源码根目录。仅自行配置已授权可信 Host；本产品不会启动它。",
-                          "host_example":{"command":sys.executable,"args":["-B","-X","utf8","-m","lztcore","mcp","serve","--root",str(p.parent),"--project",p.name,"--allow-matter",matter]}})
+        self.mcp_display({"instructions":"本机示例；路径和事项 ID 可能敏感。"+runtime_process.mcp_host_hint()+"仅自行配置已授权可信 Host；本产品不会启动它。",
+                          "host_example":runtime_process.mcp_host_example("--root",str(p.parent),"--project",p.name,"--allow-matter",matter)})
 
     def mcp_file(self,title):
         from . import mcp_adapter
@@ -1419,9 +1420,9 @@ class Workbench(ttk.Frame):
 
     def cli(self,*args,stdin=None,timeout=40):
         # Real CLI entry; stdout JSON. No shell, no credentials logged, no command echo.
-        proc=subprocess.run([sys.executable,"-B","-X","utf8","-m","lztcore",*map(str,args)],
+        proc=subprocess.run(runtime_process.cli_command(*args),
                             capture_output=True,encoding="utf8",errors="replace",input=stdin,
-                            timeout=timeout)
+                            timeout=timeout,**runtime_process.process_options())
         try:
             data=json.loads(proc.stdout) if proc.stdout else {}
         except ValueError:
@@ -1447,6 +1448,15 @@ class Workbench(ttk.Frame):
         if p:self.open_project(Path(p))
 
     def open_project(self,p):
+        from . import quick_import,quick_import_ui
+        if (Path(p)/quick_import.FILE).is_file():
+            try:
+                self.matrix_window=quick_import_ui.open_project(self.root,p)
+            except (ValueError,OSError,quick_import.core.InputError) as exc:
+                self.require(False,"无法打开核查清单："+str(exc))
+                return
+            self.status.set("已打开已有核查清单；原表网站及事项均待核。")
+            return
         p=bridge.project(p)
         trial=self.cli("queue","list",p)
         self.require(trial.code==0,"不是可用的本机网核项目："+trial.detail)
@@ -2003,7 +2013,9 @@ def main(argv=None):
     parser=argparse.ArgumentParser(prog="lzt-review gui")
     parser.add_argument("project",nargs="?",type=Path)
     args=parser.parse_args(argv)
+    display.enable_native_dpi()
     root=tk.Tk()
+    display.configure(root)
     app=Workbench(root)
     if args.project:
         app.action(lambda:app.open_project(args.project))

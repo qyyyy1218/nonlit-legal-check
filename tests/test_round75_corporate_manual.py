@@ -104,9 +104,37 @@ class CorporateTests(unittest.TestCase):
         f=self.root/"wrong.pdf";text_pdf(f,"Wrong Fictional Name DEMO-T01 SYNTH-1")
         o.update(name="Fictional Target",date_basis="decision",publication_date="",captured_at=datetime.now(timezone.utc).isoformat(),declared_document_pages=1,prior_review=False,prior_reason="",files=[dict(path=str(f),kind="ORIGINAL_PDF",page_from=1,page_to=1)])
         c=mp.capture(p,k,o,confirm=True)
+        _,_,_,manifest,_,_=mp.checked(p,k,c["capture_id"],reinspect=False)
+        state=manifest["files"][0]["inspection"]["state"]
+        if state=="parser_missing":
+            self.skipTest("Optional pypdf not available to actual isolated PDF probe")
+        self.assertEqual(state,"text_present","Synthetic text fixture must be parsed; parser failures are not a pass")
         self.assertFalse(c["can_register_candidate"])
         with self.assertRaises(mp.Refused):mp.register(p,k,c["capture_id"],confirm=True)
         self.assertEqual(workflow.snapshot(p)["M01"]["evidence"],[])
+    def test_missing_parser_remains_unverified_candidate_only(self):
+        p=self.case();a=self.approve(p);k=mp.prepare(p,"M01",self.expect,approval_id=a,synthetic=True,confirm=True)["binding_id"]
+        o={f:self.expect[f] for f in ("official_url","entity_identifier","category","document_no","decision_date")}
+        f=self.root/"wrong-unparsed.pdf";text_pdf(f,"Wrong Fictional Name DEMO-T01 SYNTH-1")
+        o.update(name="Fictional Target",date_basis="decision",publication_date="",captured_at=datetime.now(timezone.utc).isoformat(),declared_document_pages=1,prior_review=False,prior_reason="",files=[dict(path=str(f),kind="ORIGINAL_PDF",page_from=1,page_to=1)])
+        with patch.object(mp.intake,"inspect_pdf",return_value={"state":"parser_missing"}):
+            c=mp.capture(p,k,o,confirm=True)
+            self.assertEqual(c["state"],"PENDING_HUMAN_REVIEW")
+            self.assertTrue(c["can_register_candidate"])
+            self.assertIn("PDF_PARSER_OR_TEXT_INSPECTION_REVIEW",c["flags"])
+            self.assertFalse(c["official_evidence_registered"])
+            self.assertEqual(workflow.snapshot(p)["M01"]["evidence"],[])
+            r=mp.register(p,k,c["capture_id"],confirm=True)
+            self.assertEqual(r["state"],"REGISTERED_SINGLE_DOCUMENT_PENDING_REVIEW")
+            self.assertIn("PDF_PARSER_OR_TEXT_INSPECTION_REVIEW",r["flags"])
+            for result in (c,r):
+                self.assertFalse(result["verified"])
+                self.assertFalse(result["official_origin_bytes_verified"])
+                self.assertFalse(result["full_site_coverage"])
+                self.assertFalse(result["source_identity_verified_by_program"])
+                self.assertIsNone(result["legal_conclusion"])
+                self.assertEqual(result["scope_kind"],"SINGLE_DOCUMENT_ONLY")
+            self.assertTrue(workflow.snapshot(p)["M01"]["evidence"])
     def test_future_taxonomy_never_expands_approval(self):
         p=self.case("股权激励","listed_company")
         with closing(workflow.connect(p)) as db,db:

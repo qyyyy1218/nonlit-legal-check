@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lzt-review-core"
-version = "0.1.0a10"
+version = "0.1.0a11"
 description = "Local-first non-litigation review workbench (source alpha)"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -19,6 +19,7 @@ mcp = ["mcp>=1.27.2,<2"]
 excel = ["openpyxl>=3.1,<4"]
 template = ["openpyxl>=3.1,<4", "defusedxml>=0.7.1,<1"]
 office = ["python-docx>=1.2,<2", "openpyxl>=3.1,<4"]
+automation = ["playwright>=1.50,<2", "pypdf>=5,<8", "openpyxl>=3.1,<4"]
 
 [project.scripts]
 lzt-review = "lztcore.__main__:main"

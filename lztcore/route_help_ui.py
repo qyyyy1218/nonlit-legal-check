@@ -1,4 +1,5 @@
 """Read-only Tk tab. Text references never launch browser, submit or mutate state."""
+from . import display
 from tkinter import ttk
 import tkinter as tk
 from .route_help import registry, detail
@@ -9,15 +10,15 @@ def build_tab(parent):
     ttk.Label(parent,text="历史公开观察 / 人工接续指引（不是查询或可用性保证）",
               font=("Microsoft YaHei UI",12,"bold")).grid(row=0,column=0,columnspan=2,sticky="w")
     ttk.Label(parent,text="本页没有打开官网、提交、授权或更改事项功能。实际任务仍按第1页原授权与暂停门禁；新增建议不会加入分站。",
-              foreground="#9c3f22",wraplength=1020).grid(row=1,column=0,columnspan=2,sticky="we",pady=5)
+              foreground="#9c3f22",wraplength=display.dp(1020)).grid(row=1,column=0,columnspan=2,sticky="we",pady=display.dp(5))
     body=ttk.Frame(parent);body.grid(row=2,column=0,columnspan=2,sticky="nsew")
     body.columnconfigure(0,weight=1);body.columnconfigure(1,weight=2);body.rowconfigure(0,weight=1)
     tree=ttk.Treeview(body,columns=("name","relation"),show="headings",selectmode="browse")
     tree.heading("name",text="路线")
-    tree.column("name",width=240,minwidth=160)
+    tree.column("name",width=display.dp(240),minwidth=display.dp(160))
     tree.heading("relation",text="目录")
-    tree.column("relation",width=115,minwidth=100)
-    tree.grid(row=0,column=0,sticky="nsew",padx=(0,5))
+    tree.column("relation",width=display.dp(115),minwidth=display.dp(100))
+    tree.grid(row=0,column=0,sticky="nsew",padx=display.dp((0,5)))
     box=ttk.Frame(body);box.grid(row=0,column=1,sticky="nsew");box.columnconfigure(0,weight=1);box.rowconfigure(0,weight=1)
     text=tk.Text(box,wrap="word",state="disabled",font=("Microsoft YaHei UI",10),height=22)
     text.grid(row=0,column=0,sticky="nsew")

@@ -3,6 +3,7 @@
 第一次使用？先看 [Windows 下载与安装](guide/download.md)，再按 [第一次使用](guide/start-here.md) 走一遍合成演练。不需要阅读全部文档。
 
 ## 律师操作指南
+- [已有Excel清单直接导入、自动取证与底稿](guide/existing-checklist.md)
 - [Windows 下载与安装、依赖与故障排查](guide/download.md)
 - [第一次使用（按工作流程）](guide/start-here.md)
 - [桌面工作台功能](guide/desktop.md)
@@ -37,6 +38,7 @@
 - [非诉网核助手 · 四表导出 A](reference/wide.md)
 
 ## 维护与发布
+- [Windows便携包源码构建](../packaging/README.md)
 - [发布检查与边界](development/release-checklist.md)
 - [权属、依赖与发布检查](development/rights.md)
 

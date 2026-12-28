@@ -1,6 +1,7 @@
 """Offline evidence selection and manifest intake, compatible with a4-dot proof.
 No browser/session access, automatic collection or legal findings.
 """
+from . import display
 import argparse
 import hashlib
 import json
@@ -262,10 +263,11 @@ def inspect_pdf(path,hints=None):
     need(head.startswith(b"%PDF-") and tail.rstrip().endswith(b"%%EOF"),
          "Incomplete or non-PDF file")
     try:
-        proc = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", _PDF_PROGRAM, str(path)],
+        from .runtime_process import probe_command, process_options
+        proc = subprocess.run(probe_command("_intake-pdf-probe", _PDF_PROGRAM, path),
                               capture_output=True, text=True, encoding="utf-8",
                               input=json.dumps(hints or {},ensure_ascii=False),
-                              errors="replace", timeout=25)
+                              errors="replace", timeout=25, **process_options())
         if proc.returncode:
             return {"state":"parser_failed_review"}
         return json.loads(proc.stdout)
@@ -635,14 +637,14 @@ def gui(project,run,parent=None,on_close=None):
     _,folder,meta,expected,_,_,_=bound(project,run)
     win=tk.Toplevel(parent) if parent is not None else tk.Tk()
     win.title("非诉网核助手 · 本地证据清单录入")
-    win.geometry("1060x900")
-    win.minsize(840,650)
-    container=ttk.Frame(win,padding=10);container.pack(fill="both",expand=True)
+    win.geometry(display.geometry(win, 1060, 900))
+    display.minsize(win, 840, 650)
+    container=ttk.Frame(win,padding=display.dp(10));container.pack(fill="both",expand=True)
     canvas=tk.Canvas(container,highlightthickness=0)
     scrollbar=ttk.Scrollbar(container,orient="vertical",command=canvas.yview)
     canvas.configure(yscrollcommand=scrollbar.set)
     canvas.pack(side="left",fill="both",expand=True);scrollbar.pack(side="right",fill="y")
-    body=ttk.Frame(canvas,padding=6)
+    body=ttk.Frame(canvas,padding=display.dp(6))
     anchor=canvas.create_window((0,0),window=body,anchor="nw")
     body.bind("<Configure>",lambda e:canvas.configure(scrollregion=canvas.bbox("all")))
     canvas.bind("<Configure>",lambda e:canvas.itemconfigure(anchor,width=e.width))
@@ -650,15 +652,15 @@ def gui(project,run,parent=None,on_close=None):
     ttk.Label(body,text="已批准任务（只读，实际查询请独立填写）",font=("",13,"bold")).grid(row=0,column=0,columnspan=2,sticky="w")
     shown=("任务 "+expected["matter_id"]+" / "+expected["name"]+" / "+expected["category"]+
         " / "+expected["start_date"]+" 至 "+expected["end_date"]+" / "+expected["site"])
-    ttk.Label(body,text=shown,wraplength=900).grid(row=1,column=0,columnspan=2,sticky="w")
+    ttk.Label(body,text=shown,wraplength=display.dp(900)).grid(row=1,column=0,columnspan=2,sticky="w")
     if "entity_identifier" in expected:
         ttk.Label(body,text="预期企业代码："+expected["entity_identifier"]).grid(row=2,column=0,columnspan=2,sticky="w")
     r=3
     def field(name,value=""):
         nonlocal r
-        ttk.Label(body,text=name).grid(row=r,column=0,sticky="w",pady=2)
+        ttk.Label(body,text=name).grid(row=r,column=0,sticky="w",pady=display.dp(2))
         v=tk.StringVar(value=value)
-        ttk.Entry(body,textvariable=v).grid(row=r,column=1,sticky="ew",pady=2)
+        ttk.Entry(body,textvariable=v).grid(row=r,column=1,sticky="ew",pady=display.dp(2))
         r+=1
         return v
     states={"有结果":"results","已提交查询并确见零条":"zero","登录页":"login","验证码":"captcha",
@@ -687,7 +689,7 @@ def gui(project,run,parent=None,on_close=None):
     ttk.Button(body,text="现在（仅当前正看到此页时点击）",command=lambda:stamp.set(datetime.now().astimezone().isoformat(timespec="seconds"))).grid(row=r,column=1,sticky="w");r+=1
     row_help="该页实际结果每行一条，用 Tab 分隔：文号/记录ID、主体全称、类别、显示日期(YYYY-MM-DD)"
     if qid is not None: row_help+="、企业代码"
-    ttk.Label(body,text=row_help,wraplength=950).grid(row=r,column=0,columnspan=2,sticky="w");r+=1
+    ttk.Label(body,text=row_help,wraplength=display.dp(950)).grid(row=r,column=0,columnspan=2,sticky="w");r+=1
     records=tk.Text(body,height=4,wrap="none");records.grid(row=r,column=0,columnspan=2,sticky="ew");r+=1
     selected=[]
     files_label=tk.StringVar(value="未选择")
@@ -697,7 +699,7 @@ def gui(project,run,parent=None,on_close=None):
             selected[:] = list(values)
             files_label.set("；".join(Path(x).name for x in selected))
     ttk.Button(body,text="选择/重选本页原件",command=choose).grid(row=r,column=0,sticky="w")
-    ttk.Label(body,textvariable=files_label,wraplength=650).grid(row=r,column=1,sticky="w");r+=1
+    ttk.Label(body,textvariable=files_label,wraplength=display.dp(650)).grid(row=r,column=1,sticky="w");r+=1
     pages=[]
     page_label=tk.StringVar(value="尚未添加任何页面")
     def add_page():
@@ -723,7 +725,7 @@ def gui(project,run,parent=None,on_close=None):
     buttons=ttk.Frame(body);buttons.grid(row=r,column=0,columnspan=2,sticky="w")
     ttk.Button(buttons,text="添加本页",command=add_page).pack(side="left")
     ttk.Button(buttons,text="撤回最后一页录入",command=remove_last).pack(side="left")
-    ttk.Label(buttons,textvariable=page_label).pack(side="left",padx=8);r+=1
+    ttk.Label(buttons,textvariable=page_label).pack(side="left",padx=display.dp(8));r+=1
     prior_reason=field("已有合法原件关联理由（不填凭据/个人证件号）")
     prior=tk.BooleanVar()
     ttk.Checkbutton(body,text="允许旧合法原件仅作为人工复核材料（不会充当本次新取证）",variable=prior).grid(row=r,column=0,columnspan=2,sticky="w");r+=1
@@ -759,7 +761,7 @@ def gui(project,run,parent=None,on_close=None):
             status.set("未生成有效清单；原件保留。")
             messagebox.showerror("无法生成",str(exc),parent=win)
     ttk.Button(body,text="生成本地证据清单",command=submit).grid(row=r,column=1,sticky="e");r+=1
-    ttk.Label(body,textvariable=status,wraplength=900).grid(row=r,column=0,columnspan=2,sticky="w")
+    ttk.Label(body,textvariable=status,wraplength=display.dp(900)).grid(row=r,column=0,columnspan=2,sticky="w")
     if parent is not None:
         def close():
             win.destroy()

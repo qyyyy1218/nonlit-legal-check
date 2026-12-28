@@ -1,4 +1,5 @@
 """Tk local mapping preview: each row explicitly assigned, no prefilled guesses."""
+from . import display
 from pathlib import Path
 import tkinter as tk
 from queue import Queue, Empty
@@ -11,40 +12,40 @@ HISTORICAL_FORMAT='历史模板（使用已授权空表）'
 
 class MappingWindow(ttk.Frame):
     def __init__(self, parent, project, *, notify=None, confirm=None, background=False):
-        super().__init__(parent,padding=10);self.project=Path(project);self.parent=parent
+        super().__init__(parent,padding=display.dp(10));self.project=Path(project);self.parent=parent
         self.notify=notify or messagebox.showinfo;self.confirm=confirm or messagebox.askyesno
         self.background=background;self.data=None;self.mapping={};self.rows={}
         self._active=None;self._cancel=None;self._finished=None;self._progress=None;self._poll=None
         self.last_result=None;self.last_error=None;self._destroyed=False
         self.bind("<Destroy>",self._on_destroy,add="+")
         self.pack(fill='both',expand=True);self.columnconfigure(0,weight=1);self.rowconfigure(2,weight=1)
-        ttk.Label(self,text='本机事项 → 历史四表：每行必须明确选择表/分组；材料来自有效绑定登记或经明确关联的限定观察候选，不改变原项目、核查状态与法律结论。',wraplength=1000).grid(row=0,column=0,sticky='w')
+        ttk.Label(self,text='本机事项 → 历史四表：每行必须明确选择表/分组；材料来自有效绑定登记或经明确关联的限定观察候选，不改变原项目、核查状态与法律结论。',wraplength=display.dp(1000)).grid(row=0,column=0,sticky='w')
         self.status=tk.StringVar(value='尚未确认任何映射');ttk.Label(self,textvariable=self.status,foreground='#1f6080').grid(row=1,column=0,sticky='w')
         cols=('id','matter','subject','role','period','site','approval','state','files','excluded','destination')
         titles=('行','事项','主体','角色','期间','站点','审批','状态','材料/旁证','排除','已选分组')
         frame=ttk.Frame(self);frame.grid(row=2,column=0,sticky='nsew');frame.columnconfigure(0,weight=1);frame.rowconfigure(0,weight=1)
         self.tree=ttk.Treeview(frame,columns=cols,show='headings',selectmode='extended',height=13)
         for c,title,width in zip(cols,titles,(75,150,150,80,165,170,90,100,75,70,180)):
-            self.tree.heading(c,text=title);self.tree.column(c,width=width,minwidth=50,stretch=False)
+            self.tree.heading(c,text=title);self.tree.column(c,width=width,minwidth=display.dp(50),stretch=False)
         self.tree.grid(row=0,column=0,sticky='nsew');ys=ttk.Scrollbar(frame,orient='vertical',command=self.tree.yview);xs=ttk.Scrollbar(frame,orient='horizontal',command=self.tree.xview)
         ys.grid(row=0,column=1,sticky='ns');xs.grid(row=1,column=0,sticky='ew');self.tree.configure(yscrollcommand=ys.set,xscrollcommand=xs.set)
         choices=self._profile_choices(None)
-        self.choices=choices;self.dest=tk.StringVar();self.combo=ttk.Combobox(self,textvariable=self.dest,values=list(choices),state='readonly',width=65);self.combo.grid(row=3,column=0,sticky='w',pady=6)
-        formats=ttk.Frame(self);formats.grid(row=4,column=0,sticky='w',pady=(0,6))
+        self.choices=choices;self.dest=tk.StringVar();self.combo=ttk.Combobox(self,textvariable=self.dest,values=list(choices),state='readonly',width=65);self.combo.grid(row=3,column=0,sticky='w',pady=display.dp(6))
+        formats=ttk.Frame(self);formats.grid(row=4,column=0,sticky='w',pady=display.dp((0,6)))
         ttk.Label(formats,text='报告格式：').pack(side='left')
         self.output_format=tk.StringVar(value=GENERIC_FORMAT)
         self.format_combo=ttk.Combobox(formats,textvariable=self.output_format,values=(GENERIC_FORMAT,),state='readonly',width=34)
         self.format_combo.pack(side='left')
         buttons=ttk.Frame(self);buttons.grid(row=5,column=0,sticky='w')
         self.assign_button=ttk.Button(buttons,text='确认选中行的分组',command=self.assign);self.assign_button.pack(side='left')
-        self.unassign_button=ttk.Button(buttons,text='取消所选映射',command=self.unassign);self.unassign_button.pack(side='left',padx=5)
-        self.details_button=ttk.Button(buttons,text='查看所选行详情/排除原因',command=self.details);self.details_button.pack(side='left',padx=5)
-        self.export_button=ttk.Button(buttons,text='确认并导出四表',command=self.export);self.export_button.pack(side='left',padx=5)
-        ttk.Label(self,text='多选行可批量明确确认同一分组；无法确定请暂不导出。导出前重新检查项目、审批和原文件；未确认映射不会静默跳过。',wraplength=1000).grid(row=6,column=0,sticky='w',pady=5)
+        self.unassign_button=ttk.Button(buttons,text='取消所选映射',command=self.unassign);self.unassign_button.pack(side='left',padx=display.dp(5))
+        self.details_button=ttk.Button(buttons,text='查看所选行详情/排除原因',command=self.details);self.details_button.pack(side='left',padx=display.dp(5))
+        self.export_button=ttk.Button(buttons,text='确认并导出四表',command=self.export);self.export_button.pack(side='left',padx=display.dp(5))
+        ttk.Label(self,text='多选行可批量明确确认同一分组；无法确定请暂不导出。导出前重新检查项目、审批和原文件；未确认映射不会静默跳过。',wraplength=display.dp(1000)).grid(row=6,column=0,sticky='w',pady=display.dp(5))
         self.cancel_button=ttk.Button(buttons,text='取消任务',command=self.cancel_task)
-        self.cancel_button.pack(side='left',padx=5)
+        self.cancel_button.pack(side='left',padx=display.dp(5))
         self.refresh_button=ttk.Button(buttons,text='刷新预览',command=self.refresh_preview)
-        self.refresh_button.pack(side='left',padx=5)
+        self.refresh_button.pack(side='left',padx=display.dp(5))
         if self.background:
             self.start_preview()
         else:
@@ -177,7 +178,7 @@ class MappingWindow(ttk.Frame):
         sel=self.tree.selection()
         if len(sel)!=1:self.notify('详情','请选中一行');return
         r=self.rows[sel[0]]
-        dialog=tk.Toplevel(self);dialog.title(r['row_id']+' 当前绑定详情');dialog.geometry('830x420');box=tk.Text(dialog,wrap='word');box.pack(fill='both',expand=True)
+        dialog=tk.Toplevel(self);dialog.title(r['row_id']+' 当前绑定详情');dialog.geometry(display.geometry(dialog, 830, 420));box=tk.Text(dialog,wrap='word');box.pack(fill='both',expand=True)
         if r['scope']=='scoped_public_zero_observation_unregistered':
             box.insert('end',scoped_zero.LABEL+'\n仅当前公开列表显示，最多200条；名称查询，未用统一代码筛选；打印PDF/截图为候选旁证，未登记、未核，不代表全站或历史核验。\n')
             box.insert('end','项目批准拟查期间（非本次查询条件）：'+r['period']+'\n')
@@ -224,9 +225,9 @@ class MappingWindow(ttk.Frame):
             self.notify('未导出','项目、审批、文件或输出条件已变化/不符合要求，请重新打开预览；原项目未更改。');return None
 
 def open_window(parent,project,**kw):
-    win=tk.Toplevel(parent);win.title('项目映射到历史四表');win.geometry('1180x650');win.minsize(850,420)
+    win=tk.Toplevel(parent);win.title('项目映射到历史四表');win.geometry(display.geometry(win, 1180, 650));display.minsize(win, 850, 420)
     try:return MappingWindow(win,project,background=True,**kw)
     except Exception:win.destroy();raise
 
 def main(project):
-    root=tk.Tk();root.title('事项四表映射');root.geometry('1180x650');MappingWindow(root,project,background=True);root.mainloop();return 0
+    display.enable_native_dpi();root=tk.Tk();display.configure(root);root.title('事项四表映射');root.geometry(display.geometry(root, 1180, 650));MappingWindow(root,project,background=True);root.mainloop();return 0

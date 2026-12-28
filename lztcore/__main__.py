@@ -43,6 +43,9 @@ def main(argv=None):
     if argv[:1] == ["office-export"]:
         from .office_export import main as office_export
         return office_export(argv[1:])
+    if argv[:1] == ["matrix-auto"]:
+        from .matrix_auto import main as run_matrix_auto
+        return run_matrix_auto(argv[1:])
     if argv[:1] == ["case-ui"]:
         from .case_import_ui import main as case_ui
         return case_ui(argv[1:])
@@ -102,6 +105,7 @@ def main(argv=None):
     sub.add_parser("technical-review", help="独立本机字段级机械核验")
     sub.add_parser("manual-public", help="未预置官网单篇材料本机候选")
     sub.add_parser("office-export", help="Word/Excel 私有待核工作底稿")
+    sub.add_parser("matrix-auto", help="已导入清单的明确确认自动查询与本机导出（待复核）")
     sub.add_parser("case-ui", help="多表案例本机映射窗口")
     sub.add_parser("case-stage", help="暂存清单核验及二次确认导入新项目")
     sub.add_parser("case-import", help="多表 Excel/CSV 脱敏映射确认与暂存转换")

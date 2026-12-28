@@ -1,4 +1,5 @@
 """Operator-selected local technical reports; no saved report is automatically trusted."""
+from . import display
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk,filedialog,messagebox,simpledialog
@@ -9,15 +10,15 @@ class TechnicalWindow:
     def __init__(self,parent,report):
         self.report=report
         self.window=tk.Toplevel(parent);self.window.title("本次字段级技术核验 · 非法律核验")
-        self.window.geometry("1080x760");self.window.minsize(850,600)
-        box=ttk.Frame(self.window,padding=10);box.pack(fill="both",expand=True);box.columnconfigure(0,weight=1);box.rowconfigure(3,weight=1)
+        self.window.geometry(display.geometry(self.window, 1080, 760));display.minsize(self.window, 850, 600)
+        box=ttk.Frame(self.window,padding=display.dp(10));box.pack(fill="both",expand=True);box.columnconfigure(0,weight=1);box.rowconfigure(3,weight=1)
         counts=report.get("technical_counts",{})
         self.status=tk.StringVar(self.window,"本次实际技术检查点：MATCH "+str(counts.get("MATCH",0))+" / FAIL "+str(counts.get("FAIL",0))+" / UNKNOWN "+str(counts.get("UNKNOWN",0)))
         ttk.Label(box,textvariable=self.status,font=("Microsoft YaHei UI",14,"bold"),foreground="#204A64").grid(row=0,column=0,sticky="w")
-        ttk.Label(box,text="MATCH仅表示本机机械匹配，不证明官方出处、实际查询范围、主体法律身份或法律结论。已MATCH不再列人工重复项。",foreground="#9c3f22",wraplength=1000).grid(row=1,column=0,sticky="w",pady=5)
+        ttk.Label(box,text="MATCH仅表示本机机械匹配，不证明官方出处、实际查询范围、主体法律身份或法律结论。已MATCH不再列人工重复项。",foreground="#9c3f22",wraplength=display.dp(1000)).grid(row=1,column=0,sticky="w",pady=display.dp(5))
         bar=ttk.Frame(box);bar.grid(row=2,column=0,sticky="we")
         self.save_button=ttk.Button(bar,text="保存本次私有技术报告",command=self.save);self.save_button.pack(side="left")
-        ttk.Label(bar,text="默认不输出实际提取原文；保存报告不能替代后续实时核验。").pack(side="left",padx=8)
+        ttk.Label(bar,text="默认不输出实际提取原文；保存报告不能替代后续实时核验。").pack(side="left",padx=display.dp(8))
         tabs=ttk.Notebook(box);tabs.grid(row=3,column=0,sticky="nsew")
         self.checks=self.tree(tabs,"全部技术检查点",("scope","field","state","reason"),("范围","检查字段","状态","理由"),(140,215,90,560))
         self.todos=self.tree(tabs,"明确人工待办（合并）",("scope","field","action","reason"),("对应位置","字段","动作","理由"),(180,200,135,480))
@@ -33,7 +34,7 @@ class TechnicalWindow:
         for (field,action,reason),scopes in grouped.items():
             self.todos.insert("","end",values=("、".join(dict.fromkeys(scopes)),field_label(field),action,reason_label(reason)))
     def tree(self,tabs,title,cols,heads,widths):
-        frame=ttk.Frame(tabs,padding=5);tabs.add(frame,text=title);frame.columnconfigure(0,weight=1);frame.rowconfigure(0,weight=1)
+        frame=ttk.Frame(tabs,padding=display.dp(5));tabs.add(frame,text=title);frame.columnconfigure(0,weight=1);frame.rowconfigure(0,weight=1)
         tree=ttk.Treeview(frame,columns=cols,show="headings",selectmode="browse")
         for c,h,w in zip(cols,heads,widths):tree.heading(c,text=h);tree.column(c,width=w)
         tree.grid(row=0,column=0,sticky="nsew");scroll=ttk.Scrollbar(frame,orient="vertical",command=tree.yview)
