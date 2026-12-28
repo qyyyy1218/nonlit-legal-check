@@ -1,6 +1,6 @@
 # Windows portable edition: reproducible build structure
 
-This edition provides the local Windows workbench, Excel matrix import, supported official public queries with installed Edge, and Excel/PDF/standard PNG/JPEG image workpaper export. Word `.docx`, user MCP, encrypted PDF operations requiring cryptography, and AVIF are deliberately not shipped. The complete source edition preserves optional user-installed components. No external access checks are bypassed.
+This edition provides the local Windows workbench, Excel matrix import, supported official public queries with installed Edge, and Excel/PDF/standard PNG/JPEG image workpaper export. Word `.docx`, user MCP, encrypted PDF operations requiring cryptography, the optional PyMuPDF manual-PDF attachment validator, and AVIF are deliberately not shipped. The complete source edition preserves optional user-installed components. No external access checks are bypassed.
 
 ## Build on Windows 10 or 11 x64
 

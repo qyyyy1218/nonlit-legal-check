@@ -46,9 +46,92 @@ def pdf_info(p):
     r=PdfReader(p,strict=False)
     require(not r.is_encrypted and 0<len(r.pages)<=1000,"PDF 加密或页数异常")
     return {"file":p.name,"sha256":digest(p),"bytes":p.stat().st_size,"pages":len(r.pages)}
-def print_query_page(page,path):
+def compact(text):
+    return "".join(str(text).split())
+
+# Presentation-only CSS, confined to the existing site's rendered table. No
+# returned titles are inserted into the page; the actual DOM and PDF must agree.
+CN_PRINT_CSS = """@media print {
+  .el-table__body-wrapper, .el-table__header-wrapper, .el-table {overflow:visible !important; height:auto !important; max-height:none !important;}
+  table.el-table__body, table.el-table__header {width:100% !important; table-layout:fixed !important;}
+  table.el-table__body tr, table.el-table__header tr {break-inside:avoid !important; page-break-inside:avoid !important;}
+  table.el-table__body td:nth-child(3), table.el-table__body td:nth-child(3) .cell,
+  table.el-table__body td:nth-child(3) .ahover, table.el-table__body td:nth-child(3) a {
+    white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+    height:auto !important; max-height:none !important; max-width:none !important; width:auto !important;
+    overflow-wrap:anywhere !important; word-break:break-word !important; -webkit-line-clamp:unset !important;
+    display:block !important;
+  }
+}"""
+SZ_PRINT_CSS = """@media print {
+  table.table tr {break-inside:avoid !important; page-break-inside:avoid !important;}
+  table.table td.text-title-td, table.table .text-title-box, table.table .annon-title-link,
+  table.table td.text-title-td .title-text {
+    white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+    height:auto !important; max-height:none !important; max-width:none !important; width:auto !important;
+    overflow-wrap:anywhere !important; word-break:break-word !important; -webkit-line-clamp:unset !important;
+    display:block !important; float:none !important;
+  }
+}"""
+SZ_EMPTY_TEXT="\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u516c\u544a\u3002"
+CN_EMPTY_TEXT="\u6682\u65e0\u6570\u636e"
+
+def response_titles(rows,key):
+    titles=[clean_title(row.get(key,"")) for row in rows]
+    require(all(compact(title) for title in titles),"\u516c\u544a\u6807\u9898\u4e3a\u7a7a")
+    return titles
+
+def bind_sz_title(full,name,shown):
+    """SZSE's response prepends its company short name; UI uses two cells."""
+    full,name,shown=map(compact,(full,name,shown))
+    if name and full.startswith(name+"\uff1a") and full[len(name)+1:]==shown:return shown
+    if name and full.startswith(name+":") and full[len(name)+1:]==shown:return shown
+    if full==shown:return shown
+    return None
+
+def wait_rendered_titles(page,route,titles,timeout=12):
+    """Bind every rendered row to the ordered response. Never use hidden API text."""
+    deadline=time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        if route=="cn":
+            hits=page.locator("table.el-table__body:visible td:nth-child(3) .ahover a:visible").all_inner_texts()
+            if len(hits)==len(titles) and all(compact(x)==compact(y) for x,y in zip(hits,titles)):
+                return [compact(x) for x in hits]
+        else:
+            rows=page.locator("table.table:visible tr:has(td.text-title-td)")
+            if rows.count()==len(titles):
+                got=[]
+                for i,full in enumerate(titles):
+                    row=rows.nth(i);name=row.locator("td.title-name a:visible");title=row.locator("td.text-title-td .title-text:visible")
+                    if name.count()!=1 or title.count()!=1:break
+                    bound=bind_sz_title(full,name.inner_text(),title.inner_text())
+                    if not bound:break
+                    got.append(bound)
+                if len(got)==len(titles):return got
+        page.wait_for_timeout(200)
+    raise Stop("\u5b98\u65b9\u9875\u9762\u516c\u544a\u884c\u4e0e\u8fd4\u56de\u8bb0\u5f55\u4e0d\u5b8c\u5168\u4e00\u81f4\uff0c\u505c\u6b62\u6253\u5370")
+
+def wait_empty_state(page,route):
+    label=CN_EMPTY_TEXT if route=="cn" else SZ_EMPTY_TEXT
+    page.get_by_text(label,exact=True).first.wait_for(state="visible",timeout=12000)
+    selector="table.el-table__body:visible td:nth-child(3) .ahover a:visible" if route=="cn" else "table.table:visible td.text-title-td .title-text:visible"
+    require(page.locator(selector).count()==0,"\u7a7a\u7ed3\u679c\u9875\u9762\u4ecd\u6709\u516c\u544a\u884c")
+    return label
+
+def verify_printed_titles(text,titles):
+    # Ordered consumption, including duplicates: one title occurrence cannot
+    # substantiate multiple returned rows. No partial or fuzzy title matches.
+    offset=0
+    for title in titles:
+        title=compact(title);idx=text.find(title,offset)
+        require(bool(title) and idx>=0,"\u6253\u5370PDF\u672a\u5305\u542b\u5f53\u524d\u9875\u5168\u90e8\u8fd4\u56de\u516c\u544a\u6807\u9898")
+        offset=idx+len(title)
+
+def print_query_page(page,path,route=None):
     # Browser-rendered print, not reconstructed HTML. Timestamp and URL are
     # visibly repeated on every printed page; original downloads stay untouched.
+    if route in ("cn","sz"):
+        page.add_style_tag(content=CN_PRINT_CSS if route=="cn" else SZ_PRINT_CSS)
     stamp=datetime.now().astimezone().isoformat(sep=" ",timespec="seconds")
     url=page.url
     header=f'<div style="font:9px Arial,sans-serif;width:100%;padding:0 12px;color:#333">取证时间 / Captured: {html.escape(stamp)}</div>'
@@ -111,25 +194,18 @@ def capture_cninfo(context,term,start,end,folder,max_docs=MAX_DOCS,stop=lambda:F
         if rows is None and data.get("totalAnnouncement")==0:rows=[]
         total=data.get("totalAnnouncement")
         require(type(total) is int and total>=0 and isinstance(rows,list) and len(rows)<=30 and total>=len(rows) and bool(rows)==bool(total),"公告响应记录与数量矛盾或格式异常")
-        # Render verification: the actual site's search UI must display the
-        # keyword chip, exact dates, and one observed title (or explicit empty).
-        if rows:
-            first=clean_title(rows[0].get("announcementTitle",""))
-            require(bool(first),"公告标题为空")
-            p.locator("table:visible").get_by_text(first,exact=True).first.wait_for(timeout=12000)
-        else:
-            p.get_by_text("暂无数据",exact=True).first.wait_for(timeout=12000)
-        p.wait_for_timeout(500)
+        titles=response_titles(rows,"announcementTitle")
+        rendered=wait_rendered_titles(p,"cn",titles) if rows else []
+        empty=wait_empty_state(p,"cn") if not rows else None
         require(a.input_value()==start and z.input_value()==end,"查询后期间变化")
         printed=folder/"01-查询结果页.pdf"
-        stamp=print_query_page(p,printed)
+        stamp=print_query_page(p,printed,"cn")
         info=pdf_info(printed)
         rd=PdfReader(printed)
         txt="".join("".join((page.extract_text() or "").split()) for page in rd.pages)
         require("".join(term.split()) in txt and start in txt and end in txt,"打印PDF缺实际关键词/期间，不能登记")
-        if rows:
-            require(all("".join(clean_title(row.get("announcementTitle","")).split()) in txt for row in rows),"打印PDF未包含当前页全部返回公告标题")
-        else:require("暂无数据" in txt,"打印PDF未包含明确空态")
+        if rows:verify_printed_titles(txt,rendered)
+        else:require(compact(empty) in txt,"打印PDF未保留空结果状态")
         info.update(kind="查询页",url=p.url,title="公告标题搜索结果（仅当前页）",captured_at=stamp)
         artifacts.append(info)
         if total>len(rows):notes.append(f"结果共{total}条，当前页{len(rows)}条；尚有未取证分页")
@@ -190,23 +266,16 @@ def capture_szse(context,term,start,end,folder,max_docs=MAX_DOCS,stop=lambda:Fal
         payload=response.json();total=payload.get("announceCount");rows=payload.get("data")
         if rows is None and total==0:rows=[]
         require(type(total) is int and total>=0 and isinstance(rows,list) and len(rows)<=50 and total>=len(rows) and bool(rows)==bool(total),"深交所公告响应记录与数量矛盾或格式异常")
-        if rows:
-            first=clean_title(rows[0].get("title",""))
-            p.locator("table:visible tr").filter(has_text=term).first.wait_for(timeout=12000)
-            require(first and "".join(term.split()) in "".join(first.split()),"公告未包含完整查询词")
-        else:
-            # A zero-result query still needs the UI's explicit empty state.
-            require(p.get_by_text("暂无数据",exact=True).count()>0 or p.get_by_text("暂无相关数据",exact=True).count()>0,"空结果页面尚未确认")
-        p.wait_for_timeout(500)
+        titles=response_titles(rows,"title")
+        require(not rows or compact(term) in compact(titles[0]),"标题未包含实际查询词")
+        rendered=wait_rendered_titles(p,"sz",titles) if rows else []
+        empty=wait_empty_state(p,"sz") if not rows else None
         require(a.input_value()==start and z.input_value()==end,"查询后期间变化")
-        printed=folder/"01-查询结果页.pdf";stamp=print_query_page(p,printed)
+        printed=folder/"01-查询结果页.pdf";stamp=print_query_page(p,printed,"sz")
         info=pdf_info(printed);rd=PdfReader(printed);txt="".join("".join((page.extract_text() or "").split()) for page in rd.pages)
         require("".join(term.split()) in txt and start in txt and end in txt,"打印PDF缺实际关键词/日期，不能登记")
-        if rows:
-            for row in rows:
-                title=clean_title(row.get("title",""));short=title.split("：",1)[-1]
-                require("".join(title.split()) in txt or "".join(short.split()) in txt,"打印PDF未包含当前页全部返回公告标题")
-        else:require("暂无数据" in txt or "暂无相关数据" in txt,"打印PDF未包含明确空态")
+        if rows:verify_printed_titles(txt,rendered)
+        else:require(compact(empty) in txt,"打印PDF未保留空结果状态")
         info.update(kind="查询页",url=p.url,title="深交所公告关键词搜索结果（仅当前页）",captured_at=stamp);artifacts.append(info)
         if total>len(rows):notes.append(f"结果共{total}条，当前页{len(rows)}条；尚有未取证分页")
         for row in rows:
@@ -328,31 +397,52 @@ def receipts(root,only_id=None):
             except Exception:continue
     return result
 
-def _run_batch(root,doc,anchor,progress=lambda *_:None,stop=lambda:False):
+# Explicitly retry only local print/visible-result validation failures. Never
+# silently retry rejected authorization, login, site access or invalid dates.
+RETRYABLE_LOCAL_NOTES=frozenset((
+    "打印PDF未包含当前页全部返回公告标题",
+    "打印PDF缺实际关键词/期间，不能登记",
+    "打印PDF缺实际关键词/日期，不能登记",
+    "打印PDF未包含明确空态",
+    "空结果页面尚未确认",
+    "查询页PDF缺实际取证时间或来源网址",
+))
+def retryable_stopped(receipt):
+    return (receipt.get("status")==STATUS_STOPPED
+            and receipt.get("downloaded")==0 and receipt.get("artifacts")==[]
+            and "query" in receipt and bool(receipt.get("notes"))
+            and all(n in RETRYABLE_LOCAL_NOTES for n in receipt["notes"]))
+
+def batch_tasks(doc, existing, retry=False):
+    return [v for v in pending_for(doc)
+            if (retry and v[0]["id"] in existing and retryable_stopped(existing[v[0]["id"]][0]))
+            or (not retry and v[0]["id"] not in existing)]
+
+def _run_batch(root,doc,anchor,progress=lambda *_:None,stop=lambda:False,retry=False):
     from playwright.sync_api import sync_playwright
     from pypdf import PdfReader
     # Refuse a stale project snapshot instead of silently altering the scope.
     require(matrix.load(root)==doc and matrix.is_pinned(root),"本机清单已变更或旧项目未固定，重新从Excel导入")
     existing=receipts(root)
-    tasks=[v for v in pending_for(doc) if v[0]["id"] not in existing][:MAX_BATCH]
+    tasks=batch_tasks(doc,existing,retry=retry)[:MAX_BATCH]
     if not tasks:return 0
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel="msedge",headless=True)
         context=browser.new_context(accept_downloads=True)
         try:
-            halted=set()
+            halted=set();processed=0
             for i,(t,s,c) in enumerate(tasks,1):
                 if stop():break
                 if supported(c["name"]) in halted:continue
                 progress(i,len(tasks),t["id"],"正在核查")
                 r,_=run_once(root,t,s,c,anchor,context,stop,doc=doc)
-                progress(i,len(tasks),t["id"],r["status"])
+                processed+=1;progress(i,len(tasks),t["id"],r["status"])
                 if r.get("site_stop") or r["status"]==STATUS_STOPPED and "query" in r:halted.add(supported(c["name"]))
                 time.sleep(.5)
-            return i if tasks else 0
+            return processed
         finally:context.close();browser.close()
 
-def run_batch(root,doc,anchor,progress=lambda *_:None,stop=lambda:False):
+def run_batch(root,doc,anchor,progress=lambda *_:None,stop=lambda:False,retry=False):
     root=Path(root).absolute();path_check(root,directory=True)
     require(matrix.is_pinned(root),"旧清单请重新导入原Excel后再自动核查")
     lock=root/"matrix-auto.running"
@@ -360,9 +450,46 @@ def run_batch(root,doc,anchor,progress=lambda *_:None,stop=lambda:False):
     try:
         with lock.open("x",encoding="ascii") as f:f.write(token)
     except FileExistsError:raise Stop("此项目已有运行中的核查，或上次未正常结束；请先确认没有其他进程") from None
-    try:return _run_batch(root,doc,anchor,progress,stop)
+    try:return _run_batch(root,doc,anchor,progress,stop,retry=retry)
     finally:
         if lock.is_file() and lock.read_text(encoding="ascii")==token:lock.unlink()
+
+
+def archive_component(value, limit):
+    """Local, human-readable Windows path component; source values remain in index."""
+    value=re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", str(value)).strip(" .")
+    result=""; used=0
+    for char in value:
+        size=len(char.encode("utf-16-le",errors="surrogatepass"))//2
+        if used+size>limit:break
+        result+=char;used+=size
+    result=result.rstrip(" .") or "未命名"
+    if re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?",result):result="_"+result
+    return result
+
+
+def archive_date(artifact,receipt):
+    # Actual printed time for query pages, receipt completion for other originals.
+    value=artifact.get("captured_at") or receipt["finished_at"]
+    dt=datetime.fromisoformat(value.replace("Z","+00:00"))
+    require(dt.tzinfo is not None,"取证时间缺少时区，拒绝生成证据名称")
+    return dt.astimezone(timezone(timedelta(hours=8))).strftime("%Y%m%d")
+
+
+def archive_target(out,task,subject,channel,receipt,artifact,ordinal):
+    """Sorted subject folders, stable task/sequence, site, evidence kind and real date.
+    Shorten only display labels if a deep project location approaches Explorer limits.
+    Original filenames and bytes remain untouched in the pinned evidence directory.
+    """
+    tid=archive_component(task["id"],32)
+    sid=archive_component(subject["id"],24)
+    kind=archive_component(artifact["kind"],10)
+    stamp=archive_date(artifact,receipt)
+    for nlen,slen in ((42,32),(26,24),(16,16),(8,8),(4,4)):
+        dest=out/"证据原件"/(sid+"-"+archive_component(subject["name"],nlen))/(f"{tid}-{ordinal:02d}-"+archive_component(channel["name"],slen)+f"-{kind}-{stamp}.pdf")
+        if len(str(dest.absolute()).encode("utf-16-le",errors="surrogatepass"))//2<=248:return dest
+    # Deep custom locations still have an unambiguous short path, with full name/site/date in index.
+    return out/"证据原件"/(f"{tid}-{ordinal:02d}-{kind}-{stamp}.pdf")
 
 
 def export_workpaper(root,doc):
@@ -388,7 +515,7 @@ def export_workpaper(root,doc):
                 observation=rr.get(task["id"])
                 if observation:
                     rec,_=observation;cells.append(rec["status"]+f"（{len(rec['artifacts'])}份证据）")
-                else:cells.append(task["status"])
+                else:cells.append(matrix.display_status(task["status"]))
             line.append("；".join(cells) if cells else "原表未列")
         mx.append([matrix.protect(x) for x in line])
     ws=wb.create_sheet("核查清单")
@@ -401,8 +528,8 @@ def export_workpaper(root,doc):
         if observed:
             r,folder=observed
             ws.append([matrix.protect(v) for v in [a["name"],a["role"],a["period"],c["name"],r["status"],r.get("start",""),r.get("end",""),r["finished_at"],r["scope"]+"；"+"；".join(r.get("notes",[])),len(r["artifacts"]),t["row"],t["column"]]])
-            for artifact in r["artifacts"]:
-                dest=out/"证据原件"/t["id"]/artifact["file"];dest.parent.mkdir(parents=True,exist_ok=True)
+            for ordinal,artifact in enumerate(r["artifacts"],1):
+                dest=archive_target(out,t,a,c,r,artifact,ordinal);dest.parent.mkdir(parents=True,exist_ok=True)
                 src=folder/artifact["file"];path_check(src.absolute());require(digest(src)==artifact["sha256"],"证据变化，拒绝导出")
                 with dest.open("xb") as w:w.write(src.read_bytes())
                 require(digest(dest)==artifact["sha256"],"证据复制异常")
@@ -411,12 +538,12 @@ def export_workpaper(root,doc):
                 count+=1;page_total+=artifact["pages"]
         else:
             status=t["status"]
-            reason="尚未核查" if supported(c["name"]) or status!=matrix.STATUS_PENDING else "站点自动适配尚未完成；仍待核查"
-            ws.append([matrix.protect(v) for v in [a["name"],a["role"],a["period"],c["name"],status,"","","",reason,0,t["row"],t["column"]]])
+            reason={matrix.STATUS_NA:"本人确认无需核查（原表排除标记）",matrix.STATUS_MARKER:"原表排除标记待本人确认",matrix.STATUS_ANNOTATED:"原表已有记录，仍待复核"}.get(status,"尚未核查" if supported(c["name"]) else "站点自动适配尚未完成；仍待核查")
+            ws.append([matrix.protect(v) for v in [a["name"],a["role"],a["period"],c["name"],matrix.display_status(status),"","","",reason,0,t["row"],t["column"]]])
     guide=wb.create_sheet("使用说明")
     guide.append(["核查底稿 · 仍需经办及复核律师确认"])
-    guide.append(["公告搜索结果仅为已实际执行的有限范围，不能代替法律结论；空白、短横线、登录或访问失败均不得作查无。"])
-    guide.append(["证据原件文件保持原始字节；合并卷宗用于阅读，见证据索引中逐文件哈希与来源。"])
+    guide.append(["公告搜索结果仅为已实际执行的有限范围，不能代替法律结论；空白、排除标记、登录或访问失败均不得作查无。"])
+    guide.append(["证据原件按查询对象、任务编号、序号、站点、证据类型及取证日期归档；文件保持原始字节。合并卷宗用于阅读，见证据索引中逐文件哈希与来源。"])
     guide.append(["编制人","","复核人","","日期",""])
     for sh,widths in ((mx,[30,34,23,*[24 for _ in doc["channels"]]] if dense else [100]),(ws,[30,33,20,27,23,16,16,28,70,12,12,12]),(ei,[18,30,25,16,60,75,45,72,12,28]),(guide,[110,24,24,24,24,24])):
         sh.freeze_panes="D2" if sh is mx else "A2"
@@ -427,6 +554,10 @@ def export_workpaper(root,doc):
         for row in sh.iter_rows(min_row=2):
             for cell in row:
                 cell.font=Font(name="Microsoft YaHei",size=10);cell.alignment=Alignment(vertical="top",wrap_text=True)
+    from .export_supplements import append_supplements
+    supplemental=append_supplements(root,doc,out,wb)
+    if supplemental["files"]:
+        guide.append(["另附辅助证据与独立卷宗：仍待复核，不计入自动取证数量；原核查任务状态不变。"])
     wb.save(out/"网络核查底稿.xlsx")
     if count:
         with (out/"核查证据卷宗.pdf").open("xb") as f:merged.write(f)
@@ -434,7 +565,7 @@ def export_workpaper(root,doc):
         require(len(PdfReader(out/"核查证据卷宗.pdf").pages)==page_total,"卷宗合并页数异常")
     merged.close()
     with (out/"export-complete.json").open("x",encoding="utf-8") as f:
-        json.dump({"completed_at":utc(),"evidence_files":count,"pdf_pages":page_total,
+        json.dump({"completed_at":utc(),"evidence_files":count,"pdf_pages":page_total,"supplemental_files":supplemental["files"],"supplemental_pdf_pages":supplemental["pages"],
                    "files":{x.relative_to(out).as_posix():digest(x) for x in out.rglob("*") if x.is_file() and x.name!="export-complete.json"}},f,ensure_ascii=False,indent=2)
     return out,count
 

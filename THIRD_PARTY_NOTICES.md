@@ -24,3 +24,8 @@
 
 ## Windows 公开便携版
 源码与第三方二进制各适用各自许可。公开版的打包配置、锁定构建依赖及原始许可材料见 [packaging](packaging/README.md)；最终 ZIP 同时附带其实际随包许可证和第三方通知。公开便携版不包含 Word/MCP 可选组件、lxml、cryptography 或 AVIF 模块；有关源代码可选功能请按各依赖项目许可安装使用。系统 Edge 和官方 Microsoft VC 运行库由用户本机提供，不随包分发系统运行库文件。
+
+
+### 人工PDF候选可选解析
+
+源码版人工PDF候选内容核验可由用户另行选择安装 PyMuPDF（`manual-pdf` extra）；其上游许可为 AGPL-3.0 或商业许可（https://pymupdf.readthedocs.io/en/latest/about.html）。公开 Windows EXE 和 ZIP 不分发 PyMuPDF/fitz 或任何 AGPL 库；不经独立权属审查不应将该库打包公开。这仅验证候选 PDF 内容与已绑定事项，不代表官方证据或法律结论。

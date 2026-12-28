@@ -32,6 +32,34 @@ STATUS_PENDING="待核"
 STATUS_MARKER="原表短横线 · 待确认"
 STATUS_ANNOTATED="原表有记录 · 待复核"
 STATUS_NA="不适用 · 本人确认"
+# Stable internal status strings are retained for legacy snapshots and receipt pins.
+DEFAULT_MARKERS=("-", "--", "—", "——", "–", "―", "/", "不适用", "N/A")
+OPTIONAL_MARKERS=("无需核查","无须核查","不需核查","不涉及","不适用","NA","N/A","N.A.","／","－")
+def marker_key(value):
+    return unicodedata.normalize("NFKC",value).strip().casefold() if isinstance(value,str) else ""
+
+def marker_tokens(tokens=None):
+    """Only explicitly supported standalone non-result symbols/terms; no arbitrary result text."""
+    if tokens is None:tokens=DEFAULT_MARKERS
+    core.need(isinstance(tokens,(list,tuple)) and len(tokens)<=32,"排除标记配置异常")
+    allowed={marker_key(x) for x in DEFAULT_MARKERS+OPTIONAL_MARKERS}
+    values=[]
+    for token in tokens:
+        core.need(isinstance(token,str) and len(token)<=32,"排除标记配置异常")
+        key=marker_key(token)
+        core.need(key in allowed,"排除标记须为独立符号或明确的不适用词，不能将查询结果、日期或网址当作排除标记")
+        if key not in values:values.append(key)
+    return tuple(values)
+
+def display_status(status):
+    return {STATUS_MARKER:"排除标记 · 待确认",STATUS_NA:"无需核查 · 本人确认"}.get(status,status)
+
+def confirm_exclusions(doc):
+    """Call only on explicit user confirmation. Mutates the new draft, never an existing saved project."""
+    for task in doc["tasks"]:
+        if task["status"]==STATUS_MARKER:task["status"]=STATUS_NA
+    return doc
+
 HEADER_LIMIT=30
 PRIVATE=re.compile(r"(?<![0-9])(?:[0-9]{15,18}[Xx]?|1[3-9][0-9]{9})(?![0-9A-Za-z])|[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 SECRET=re.compile(r"password|secret|token|cookie|session|credential|api[_-]?key|authorization|captcha|otp",re.I)
@@ -133,10 +161,10 @@ def string(cell,where,optional=False,period=False):
     core.need(not PRIVATE.search(value) and not SECRET.search(value),f"{where}: 疑似个人标识或凭据，不复制，请核对原表")
     return value
 
-def status_of(cell):
+def status_of(cell,markers=None):
     v=cell.value if cell is not None else None
     value=v.strip() if isinstance(v,str) else v
-    return STATUS_PENDING if value in (None,"") else STATUS_MARKER if isinstance(value,str) and DASH.fullmatch(value) else STATUS_ANNOTATED
+    return STATUS_PENDING if value in (None,"") else STATUS_MARKER if isinstance(value,str) and marker_key(value) in (marker_tokens() if markers is None else markers) else STATUS_ANNOTATED
 
 def site_label(cell,where):
     label=string(cell,where)
@@ -171,7 +199,8 @@ def directory(tabs,selected):
             break
     return urls,directory_tabs,warn
 
-def read(tabs,sha,links,source_name):
+def read(tabs,sha,links,source_name,*,exclusion_markers=None):
+    markers=marker_tokens(exclusion_markers)
     matches=detect(tabs)
     core.need(matches,"没有识别到明确的核查清单，请确认对象和网站表头")
     core.need(len(matches)==1,"识别到多个核查清单或重复表头，请分开选择，避免默默遗漏")
@@ -257,10 +286,10 @@ def read(tabs,sha,links,source_name):
                 u=http_url(tab.cell(r,urlcol).value);urls.setdefault(key,set()).add(u)
                 if not u:warnings.append(f"第{r}行网站地址含参数或不安全，未保留")
             tc=statuscol or website
-            tasks.append({"id":f"{sid}-{ch['id']}","subject":sid,"channel":ch["id"],"status":status_of(tab.cell(r,statuscol) if statuscol else None),"row":r,"column":tc})
+            tasks.append({"id":f"{sid}-{ch['id']}","subject":sid,"channel":ch["id"],"status":status_of(tab.cell(r,statuscol) if statuscol else None,markers),"row":r,"column":tc})
         else:
             for ch in channels:
-                tc=ch["column"];tasks.append({"id":f"{sid}-{ch['id']}","subject":sid,"channel":ch["id"],"status":status_of(tab.cell(r,tc)),"row":r,"column":tc})
+                tc=ch["column"];tasks.append({"id":f"{sid}-{ch['id']}","subject":sid,"channel":ch["id"],"status":status_of(tab.cell(r,tc),markers),"row":r,"column":tc})
     core.need(bool(subjects) and bool(tasks),"清单没有有效查询对象和任务")
     if blank_rows:warnings.append("有内容但对象缺失的行未导入，需核对原表："+"、".join(map(str,blank_rows)))
     for ch in channels:
@@ -272,7 +301,7 @@ def read(tabs,sha,links,source_name):
             if len(candidates)>1:warnings.append(f"渠道{ch['id']}存在多种或不安全原始地址，未选择网址")
     return {"schema":SCHEMA,"source_name":clean_display(Path(source_name).name,"原始清单（文件名待核）"),"source_sha256":sha,"sheet":tab.index,
         "sheet_name":clean_display(tab.sheet.title if tab.sheet else "CSV","原始工作表（名称待核）"),"header_row":row,"subjects":subjects,"channels":channels,
-        "tasks":tasks,"warnings":warnings,"notice":"保留原表核查范围，短横线不等于查无或不适用结论；原表记录全部待复核。地址来自原表，未验证。缺失角色、期间与网站不补猜。"}
+        "tasks":tasks,"warnings":warnings,"exclusion_markers":list(markers),"notice":"保留原表核查范围，排除标记须经本人确认才作为无需核查，绝不等于查无；原表记录全部待复核。地址来自原表，未验证。缺失角色、期间与网站不补猜。"}
 
 def counts(doc):
     return {s:sum(t["status"]==s for t in doc["tasks"]) for s in (STATUS_PENDING,STATUS_MARKER,STATUS_ANNOTATED,STATUS_NA)}
@@ -293,7 +322,7 @@ def save(root,doc,source):
         w=csv.writer(f);w.writerow(["查询对象","身份/职务","核查期间","核查渠道","原表状态","源行","源列"])
         for t in doc["tasks"]:
             a=subj[t["subject"]];c=sites[t["channel"]]
-            w.writerow([protect(v) for v in (a["name"],a["role"],a["period"],c["name"],t["status"],t["row"],t["column"])])
+            w.writerow([protect(v) for v in (a["name"],a["role"],a["period"],c["name"],display_status(t["status"]),t["row"],t["column"])])
     core.need(core.read_source(source)[1]==doc["source_sha256"],"写入期间源工作簿变化，项目未确认")
     with (root/FILE).open("x",encoding="utf-8") as f:json.dump(doc,f,ensure_ascii=False,indent=2)
     with (root/PIN).open("x",encoding="ascii") as f:f.write(hashlib.sha256((root/FILE).read_bytes()).hexdigest()+"\n")
@@ -328,6 +357,8 @@ def load(root):
         string(core.Cell(v.get("name")),"网站名称")
         core.need(v.get("url") in ("",None) or http_url(v["url"])==v["url"],"清单网址异常")
         channels.add(v["id"])
+    if "exclusion_markers" in d:
+        core.need(isinstance(d["exclusion_markers"],list) and list(marker_tokens(d["exclusion_markers"]))==d["exclusion_markers"],"排除标记配置异常")
     tids=set()
     core.need(len(d["tasks"])<=20000,"清单项目超限")
     for v in d["tasks"]:

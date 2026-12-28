@@ -235,3 +235,7 @@
 !/packaging/public-license-material/**
 
 !/docs/demo-workbench.png
+
+!/tests/test_matrix_retry.py
+!/tests/test_matrix_print_fix.py
+!/tests/test_marker_import.py

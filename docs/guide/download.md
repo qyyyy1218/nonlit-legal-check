@@ -2,7 +2,7 @@
 
 ## 推荐：便携 EXE
 
-1. 打开 [固定版本发布页 v0.1.0a11](https://github.com/qyyyy1218/nonlit-legal-check/releases/tag/v0.1.0a11)，在 Assets 选择标注 Windows x64 的便携 ZIP（若发布页尚未列出该包，请使用下方源码方式）。
+1. 打开 [固定版本发布页 v0.1.0a13](https://github.com/qyyyy1218/nonlit-legal-check/releases/tag/v0.1.0a13)，在 Assets 选择标注 Windows x64 的便携 ZIP（若发布页尚未列出该包，请使用下方源码方式）。
 2. 按发布页提供的 SHA-256 核验 ZIP；右键「全部解压缩」，放到普通本机文件夹。不要在压缩包内运行，也不要只复制 exe。
 3. 双击文件夹内 **非诉网核助手.exe**。适用于 Windows 10/11 x64，自动查询使用本机已安装的 Microsoft Edge；无需另外安装 Python。若提示缺少 Microsoft Visual C++ 运行库，请使用 [微软官方 Visual C++ Redistributable 下载](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) 安装 x64 版本。试用包未签名，下载来源和哈希须明确认可。
 
@@ -30,3 +30,6 @@ python -m venv .venv
 进阶：[第三方许可](../../THIRD_PARTY_NOTICES.md) · [源码打包](../../packaging/README.md) · [安全报告](../../SECURITY.md)。
 
 便携版不包含 AVIF、依赖 cryptography 的加密 PDF、Word 和 MCP；源代码可按指南安装相应可选组件。
+
+
+人工PDF候选附加不包含于 Windows 便携包。源码版需要该功能时，可在独立环境按上游许可选择安装 `pip install ".[manual-pdf]"`；这不会恢复 OCR 或高级打印审阅。

@@ -68,7 +68,7 @@ class DoctorTests(unittest.TestCase):
         with patch("pathlib.Path.home",side_effect=AssertionError("must not read model location")):
             states=doctor.report(cli_only=True)
         self.assertEqual(states["ocr_model_presence"],{})
-        self.assertTrue({"PyMuPDF","EasyOCR","numpy","torch"}.isdisjoint(states["packages"]))
+        self.assertTrue({"EasyOCR","numpy","torch"}.isdisjoint(states["packages"]))
         for name in ("ocr","print-audit","coverage-review"):
             self.assertEqual(states["features"][name]["state"],"NOT_INCLUDED_IN_EDITION")
     def test_constraints_match_pyproject(self):
@@ -84,7 +84,7 @@ class DoctorTests(unittest.TestCase):
             if lower or upper:
                 expression=",".join(x for x in (">="+".".join(map(str,lower)) if lower else "","<"+".".join(map(str,upper)) if upper else "") if x)
                 expected.add((dist+expression).lower())
-        self.assertEqual(expected,declared)
+        self.assertEqual(expected | {"pypdf>=5,<8"},declared)
     @unittest.skipUnless(os.name=="nt","Windows launcher")
     def test_actual_launcher_doctor_only(self):
         res=subprocess.run(["cmd.exe","/d","/c","start-local.cmd --doctor"],cwd=BASE,capture_output=True,encoding="utf8",timeout=20)

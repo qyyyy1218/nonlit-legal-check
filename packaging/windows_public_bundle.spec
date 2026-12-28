@@ -18,7 +18,7 @@ metadata=list(dict.fromkeys(metadata))
 a = Analysis([str(PACK / "windows_entry.py")], pathex=[str(ROOT)],
     binaries=[], datas=[(str(ROOT / "lztcore/scope.json"),"lztcore"),(str(ROOT / "lztcore/site_catalog.json"),"lztcore"),*metadata],
     hiddenimports=["pypdf","PIL.Image","openpyxl","defusedxml","playwright.sync_api"],
-    hookspath=[], runtime_hooks=[], excludes=["docx", "lxml", "mcp", "cryptography", "pydantic", "pydantic_core", "httpx", "httpcore", "win32", "pywin32_system32", "win32api", "win32com", "PIL._avif", "PIL.AvifImagePlugin"], noarchive=False)
+    hookspath=[], runtime_hooks=[], excludes=["docx", "lxml", "mcp", "cryptography", "pydantic", "pydantic_core", "httpx", "httpcore", "win32", "pywin32_system32", "win32api", "win32com", "PIL._avif", "PIL.AvifImagePlugin", "pymupdf", "fitz"], noarchive=False)
 # Windows 10/11 provides UCRT and APISet; users install official VC Redist if needed.
 def system_runtime(entry):
     name = Path(entry[0]).name.lower()
