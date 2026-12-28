@@ -38,11 +38,11 @@ ledger.json 为导出快照，含重新定位的 path、bytes、pages、sha256�
 单项证据可额外提供 `"source_url":"https://example.gov.cn/public.html","captured_at":"2026-12-27T15:30:00+08:00"`（两项同时提供）；不要使用带登录凭证、私人参数或敏感身份的URL。合成材料禁止申报真实来源。可缺省，缺项明确 NOT_PROVIDED；不会自动补写。导出的 source_index.json 按任务ID、相对归档路径及SHA绑定每份材料，含页数、字节数、实际提交者登记的URL、时间；manifest.json包含索引SHA以及缺项数量。layout-check --tree 校验索引及其与ledger.json对应关系，兼容旧无索引卷宗。元数据不是官方来源验证、零结果确认或法律判断；不发起任何联网。
 
 
-Round45 本机项目直接映射历史四表（无需手写JSON）：见 [PROJECT-MAPPING.md](PROJECT-MAPPING.md)。旧JSON导出仍独立保留。
+Round45 本机项目直接映射历史四表（无需手写JSON）：见 [PROJECT-MAPPING.md](../guide/project-mapping.md)。旧JSON导出仍独立保留。
 
 
-原PDF嵌入文本无统一代码的显式待核候选路径及边界：见 [ORIGINAL-CANDIDATE.md](ORIGINAL-CANDIDATE.md)。
+原PDF嵌入文本无统一代码的显式待核候选路径及边界：见 [ORIGINAL-CANDIDATE.md](original-candidate.md)。
 
 ### 限定观察与额外业务布局
 
-项目映射严格根据确认类型生成独立通用布局（重组、可转债发行、股权激励、上市公司收购、持续督导）；历史空白仅旧 IPO/再融资。信用上海市级双公示行政处罚名称查询的当前显示0条可按 [限定观察](PUBLIC-ZERO.md) 单独映射到信用分组，结果栏保留限定观察、未登记，仍为 partial/verified=false，不能作为历史查无或普通技术证据。
+项目映射严格根据确认类型生成独立通用布局（重组、可转债发行、股权激励、上市公司收购、持续督导）；历史空白仅旧 IPO/再融资。信用上海市级双公示行政处罚名称查询的当前显示0条可按 [限定观察](public-zero.md) 单独映射到信用分组，结果栏保留限定观察、未登记，仍为 partial/verified=false，不能作为历史查无或普通技术证据。

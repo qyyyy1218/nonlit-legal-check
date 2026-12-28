@@ -35,7 +35,7 @@ For the private pinned blank template acceptance test, set LZT_R47_HISTORICAL_TE
 - The process uses temporary staging and promotes only a completed destination. A cancelled or rejected operation before publication leaves no partial output. Project files are read-only to mapping. Trusted local operator model remains; no protection against a simultaneous malicious process able to replace the whole project database and workspace between the last check and rename.
 
 
-原PDF嵌入文本无统一代码的显式待核候选路径及边界：见 [ORIGINAL-CANDIDATE.md](ORIGINAL-CANDIDATE.md)。
+原PDF嵌入文本无统一代码的显式待核候选路径及边界：见 [ORIGINAL-CANDIDATE.md](../reference/original-candidate.md)。
 
 ## Round53 integrated scope/performance/original candidate
 The explicit original PDF missing embedded USCC lane remains candidate-only. Export performs current full reinspection, including candidate-detail extraction, before fast structural/registration/byte checkpoints. The latter recompute candidate flags only from the exact registered manifest and unchanged bytes; any rewritten manifest, changed bytes or changed approval fails, and identity state is never MATCH. The candidate-only identity label is displayed in both generic and approved historical workbook linked cells.

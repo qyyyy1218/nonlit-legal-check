@@ -1315,7 +1315,7 @@ class Workbench(ttk.Frame):
         commit=self.button(f,"确认当前预览并导入候选",self.mcp_commit,"mcp_commit",row=9,column=1)
         commit.configure(state="disabled", style="Action.TButton")
         ttk.Label(f,textvariable=self.mcp_status,wraplength=1040,foreground="#174b6a").grid(row=10,column=0,columnspan=3,sticky="w")
-        ttk.Label(f,text="任何商业候选独立保存，不登记为官方证据、不推进队列、不认定查无或法律结论。字段格式见 MCP.md。",
+        ttk.Label(f,text="任何商业候选独立保存，不登记为官方证据、不推进队列、不认定查无或法律结论。字段格式见 docs/guide/mcp.md。",
                   wraplength=1040,foreground="#9c3f22").grid(row=11,column=0,columnspan=3,sticky="w",pady=6)
 
     def mcp_clear_preview(self):
@@ -1371,7 +1371,7 @@ class Workbench(ttk.Frame):
         r=self.invoke("mcp","prepare-commercial","--root",p.parent,"--project",p.name,"--matter",matter,"--request",request,"--confirm")
         if not r.code:
             self.mcp_binding.set(r.data["binding_id"])
-            self.mcp_status.set("本机绑定已创建；尚未查询。请按 MCP.md 由自己的可信 Host 授权检索。")
+            self.mcp_status.set("本机绑定已创建；尚未查询。请按 docs/guide/mcp.md 由自己的可信 Host 授权检索。")
         else:self.mcp_status.set("请求未通过："+r.detail)
 
     def mcp_ingest(self):

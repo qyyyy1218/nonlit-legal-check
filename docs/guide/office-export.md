@@ -34,4 +34,4 @@ a9最终版：已接入本次实时字段级机械核验。Word/Excel导出默�
 本版不含OCR执行。落空/扫描页/图片或超时必须保留待人工复核；`--ocr` 明确拒绝，不自动降级、安装或下载。
 
 
-原PDF缺码与旁证身份门禁、Office身份待核作业：见 [ORIGINAL-IDENTITY-GATE.md](ORIGINAL-IDENTITY-GATE.md)。
+原PDF缺码与旁证身份门禁、Office身份待核作业：见 [ORIGINAL-IDENTITY-GATE.md](../reference/original-identity-gate.md)。

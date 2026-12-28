@@ -12,4 +12,4 @@ python -B -X utf8 -m lztcore manual-public register PROJECT BINDING CAPTURE --co
 登记只登记同一实际文书的原始本机复制字节、SHA和候选清单，原证据类型为 `ORIGINAL_PDF`；明确标记 `ORIGINAL_EMBEDDED_USCC_NOT_FOUND_CANDIDATE_ONLY`，原件源URL/真实采集时点保留，打印公告/截图仍分别标记。四表来源索引 `identity_evidence_state=EMBEDDED_USCC_NOT_FOUND_CANDIDATE_ONLY` 和表格证据标签明确显示“统一代码未见于嵌入文本，身份待核”。`verified`、`official_origin_bytes_verified`、`source_identity_verified_by_program`、`full_site_coverage` 均为 false，法律结论为 null；不得自动产生任何查无/通过/实质法律结论。既有严格成功路径、未开启的缺代码拒绝和旧账本格式不变。源文件、原工作区和已冻结版本不改。
 
 
-原PDF缺码与旁证身份门禁、Office身份待核作业：见 [ORIGINAL-IDENTITY-GATE.md](ORIGINAL-IDENTITY-GATE.md)。
+原PDF缺码与旁证身份门禁、Office身份待核作业：见 [ORIGINAL-IDENTITY-GATE.md](original-identity-gate.md)。

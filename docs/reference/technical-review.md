@@ -53,4 +53,4 @@ Office输出默认在本项目内实时核已绑定单篇候选与已登记同�
 普通嵌入文本解析保持文件大小、页数及超时约束；超时或扫描页只列明确待核，不视为查询为空。
 
 
-原PDF缺码与旁证身份门禁、Office身份待核作业：见 [ORIGINAL-IDENTITY-GATE.md](ORIGINAL-IDENTITY-GATE.md)。
+原PDF缺码与旁证身份门禁、Office身份待核作业：见 [ORIGINAL-IDENTITY-GATE.md](original-identity-gate.md)。

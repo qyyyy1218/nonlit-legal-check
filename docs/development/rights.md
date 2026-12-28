@@ -1,6 +1,6 @@
 # 权属、依赖与发布检查
 
-维护者 qyyyy1218 已确认本个人项目公开核心源码的许可选择为 Apache-2.0，允许在许可证条款下使用、修改、分发及商用。适用范围为本仓库有权授权的源码与独立合成资料；许可正文见 [LICENSE](LICENSE)，归属见 [NOTICE](NOTICE)。首次公开以该精确版本的验收和发布决定为准。`pyproject.toml` 保留 `Private :: Do Not Upload`，仅表示不发布到 PyPI，不限制已授权 GitHub 源码按 Apache-2.0 使用。未声称完成第三方权利、商标或专利实施自由清查。
+维护者 qyyyy1218 已确认本个人项目公开核心源码的许可选择为 Apache-2.0，允许在许可证条款下使用、修改、分发及商用。适用范围为本仓库有权授权的源码与独立合成资料；许可正文见 [LICENSE](../../LICENSE)，归属见 [NOTICE](../../NOTICE)。首次公开以该精确版本的验收和发布决定为准。`pyproject.toml` 保留 `Private :: Do Not Upload`，仅表示不发布到 PyPI，不限制已授权 GitHub 源码按 Apache-2.0 使用。未声称完成第三方权利、商标或专利实施自由清查。
 
 ## 来源与权属边界
 
@@ -19,7 +19,7 @@
 
 ## 运行依赖
 
-Python 3.11+；桌面版使用系统 Tkinter。已声明的可选组包括：`workpaper`（openpyxl、pypdf、Pillow）、`excel`（openpyxl）、`template`（openpyxl、defusedxml，仅用于 `--template` 自选四表 XLSX 样式解析）、`office`（python-docx、openpyxl）和 `mcp`（mcp SDK 1.27.2–1.x）。本公开核心版准备候选不含OCR、高级打印审阅及局部覆盖审阅；完整私有候选另行保管，不作为本制品的一部分。公开核心采用 Apache-2.0，第三方依赖仍适用其各自许可；详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。构建要求 setuptools>=77。上述名称仅供依赖审查，不表示其版权或许可归本项目所有。
+Python 3.11+；桌面版使用系统 Tkinter。已声明的可选组包括：`workpaper`（openpyxl、pypdf、Pillow）、`excel`（openpyxl）、`template`（openpyxl、defusedxml，仅用于 `--template` 自选四表 XLSX 样式解析）、`office`（python-docx、openpyxl）和 `mcp`（mcp SDK 1.27.2–1.x）。本公开核心版准备候选不含OCR、高级打印审阅及局部覆盖审阅；完整私有候选另行保管，不作为本制品的一部分。公开核心采用 Apache-2.0，第三方依赖仍适用其各自许可；详见 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。构建要求 setuptools>=77。上述名称仅供依赖审查，不表示其版权或许可归本项目所有。
 
 本项目不以 SDK、商业 MCP、官网或浏览器账户作为核心启动条件；用户若主动配置可信 MCP Host，Host 对其自己请求和外部服务行为负责，需另行确认合法授权、费用、数据是否外发和隐私条款。不能把用户自有凭据放入项目源码、报告或公开日志。
 

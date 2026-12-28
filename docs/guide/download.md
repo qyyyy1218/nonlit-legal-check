@@ -23,7 +23,7 @@ python -m tkinter
 
 ## 3. 第一次操作
 
-首页选 **其他导入方式 → 合成演练（非真实核查）**，建立虚构项目。按[上手教程](START-HERE.md)体验审核、待办、证据登记和输出。真实客户资料须另存于本机独立私有目录，不放入程序目录或 GitHub。
+首页选 **其他导入方式 → 合成演练（非真实核查）**，建立虚构项目。按[上手教程](start-here.md)体验审核、待办、证据登记和输出。真实客户资料须另存于本机独立私有目录，不放入程序目录或 GitHub。
 
 ## 4. 启用 Excel、PDF 和 Word
 
@@ -66,4 +66,4 @@ python -m venv .venv
 
 升级前备份项目及证据到授权本地位置，将新版本解压到另一程序目录，不覆盖旧项目或旧审批。正式迁移指南未明确前，不承诺无损升级。
 
-进阶：[MCP](MCP.md) · [贡献指南](CONTRIBUTING.md) · [第三方许可](THIRD_PARTY_NOTICES.md) · [安全报告](SECURITY.md)
+进阶：[MCP](mcp.md) · [贡献指南](../../CONTRIBUTING.md) · [第三方许可](../../THIRD_PARTY_NOTICES.md) · [安全报告](../../SECURITY.md)
