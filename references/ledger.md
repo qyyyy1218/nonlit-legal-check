@@ -16,8 +16,8 @@ python -X utf8 $helper set --project "<项目目录>" --id T001 --status BLOCKED
 python -X utf8 $helper set --project "<项目目录>" --id T001 --status CAPTURED --note "本次条件下可见候选，待复核" --source "https://官方实际结果网址" --at "2026-12-30T15:20:00+08:00" --pdf "证据/T001-query.pdf" --png "证据/T001-query.png" --original "证据/T001-original.pdf"
 python -X utf8 $helper list --project "<项目目录>"
 ```
-禁止创建或捕造采集时间、源网址、图片和 PDF。CAPTURED 强制真实本地 PDF/PNG 已存在且可哈希，仍须实际目视核验及 V2 门禁；脚本仅检查基本文件类型和路径。在部分覆盖、下载失败等情况下选择 PARTIAL，写具体原因，可同时登记已经实际取得的证据。终态不自动改为新查询；新增核查轮次建新项目/新批次（保留历史）。
-状态：PENDING 待查；RUNNING 查询中；BLOCKED_LOGIN 登录；BLOCKED_CAPTCHA 验证；BLOCKED_AUTH 授权；BLOCKED_ACCESS 拒绝/限流；PARTIAL 仅部分证据；CAPTURED 已采集候选；ERROR 失败；EXCLUDED 排除。
+禁止创建或捕造采集时间、源网址、图片和 PDF。CAPTURED 强制真实本地 PDF/PNG 已存在且可哈希，仍须实际目视核验及 V2 门禁；脚本仅检查基本文件类型和路径。看到真实部分结果但覆盖、下载或证据不完整时选择 PARTIAL，必须记录源网址、带时区观察时间，可同时登记已取得证据。仅到达入口、未提交或没有结果应标 ERROR 或实际 BLOCKED。登录链接存在不代表强制登录。终态不自动改为新查询；新增核查轮次建新项目/新批次（保留历史）。
+状态：PENDING 待查；RUNNING 查询中；BLOCKED_LOGIN 登录；BLOCKED_CAPTCHA 验证；BLOCKED_AUTH 授权；BLOCKED_INPUT 缺已确认的必填查询字段；BLOCKED_ACCESS 拒绝/限流；PARTIAL 仅部分证据；CAPTURED 已采集候选；ERROR 失败；EXCLUDED 排除。
 
 
 ## 完成批次
@@ -26,3 +26,9 @@ python -X utf8 $helper verify --project "<项目目录>"
 python -X utf8 $helper export --project "<项目目录>" --output "网核候选汇总.csv"
 ```
 verify 只复核已登记文件的哈希和文件存在性；不认证官方来源、覆盖或律师结论。export 复核后输出待人工复核的 CSV，禁止覆盖已有文件。受阻、未查、排除、部分取证仍逐项列示；不可为达进度指标强行标记成功。
+
+## 阻塞截图（可选但推荐）
+```powershell
+python -X utf8 $helper set --project "<项目目录>" --id T002 --status BLOCKED_CAPTCHA --note "实际看到验证弹窗，等待本人处理" --source "https://实际官方查询页" --at "2026-12-30T16:00:00+08:00" --blocker-png "证据/T002-blocker.png"
+```
+BLOCKED_* 与 ERROR 可单独登记真实遮挡/登录/验证码截图，不会因此成为候选查询证据。恢复 RUNNING 时原阻塞记录进入 history；verify 同时复核历史证据文件哈希。工作台可以独立显示原始阻塞证据状态。

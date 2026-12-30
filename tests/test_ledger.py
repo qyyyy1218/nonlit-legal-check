@@ -60,7 +60,8 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(len(self.read()["tasks"]),4)
     def test_partial_is_not_captured(self):
         self.set("T01","RUNNING")
-        self.set("T01","PARTIAL")
+        self.set("T01","PARTIAL",ok=False)
+        self.set("T01","PARTIAL","--source","https://example.com/","--at","2026-12-30T12:00:00+08:00")
         self.assertEqual(self.task("T01")["status"],"PARTIAL")
         self.assertEqual(self.task("T01")["artifacts"],[])
     def test_access_block(self):
@@ -84,11 +85,28 @@ class LedgerTest(unittest.TestCase):
         self.assertFalse((self.root/"bad.csv").exists())
     def test_formula_escaping(self):
         self.set("T01","RUNNING")
-        p=subprocess.run([PY,str(LEDGER),"set","--project",str(self.root),"--id","T01","--status","PARTIAL","--note","=1+1"],capture_output=True)
+        p=subprocess.run([PY,str(LEDGER),"set","--project",str(self.root),"--id","T01","--status","PARTIAL","--note","=1+1","--source","https://example.com/","--at","2026-12-30T12:00:00+08:00"],capture_output=True)
         self.assertEqual(p.returncode,0)
         self.call("export","--output","summary.csv")
         with (self.root/"summary.csv").open(encoding="utf-8-sig",newline="") as f:
             self.assertIn("'=1+1", next(row for row in csv.reader(f) if row[0]=="T01"))
+
+    def test_blocker_evidence_and_resume(self):
+        self.set("T01","RUNNING")
+        (self.root/"gate.png").write_bytes(b"\x89PNG\r\n\x1a\nsynthetic blocker")
+        self.set("T01","BLOCKED_CAPTCHA","--source","https://example.com/","--at","2026-12-30T12:00:00+08:00","--blocker-png","gate.png")
+        t=self.task("T01");self.assertEqual(t["artifacts"][0]["kind"],"blocker_png")
+        self.set("T01","RUNNING")
+        self.assertEqual(self.task("T01")["artifacts"],[])
+        self.assertEqual(json.loads(self.call("verify").stdout)["checked_files"],1)
+        (self.root/"gate.png").write_bytes(b"\x89PNG\r\n\x1a\nchanged")
+        self.call("verify",ok=False)
+    def test_blocked_input_and_forbidden_candidate(self):
+        self.set("T02","RUNNING")
+        (self.root/"gate.png").write_bytes(b"\x89PNG\r\n\x1a\nsynthetic")
+        self.set("T02","BLOCKED_INPUT","--source","https://example.com/","--at","2026-12-30T12:00:00+08:00","--png","gate.png",ok=False)
+        self.set("T02","BLOCKED_INPUT")
+        self.assertEqual(self.task("T02")["status"],"BLOCKED_INPUT")
 
 if __name__=="__main__":unittest.main(verbosity=2)
 

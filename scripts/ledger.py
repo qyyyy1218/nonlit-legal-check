@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qsl
 
 STATUSES = ("PENDING", "RUNNING", "BLOCKED_LOGIN", "BLOCKED_CAPTCHA",
-            "BLOCKED_AUTH", "BLOCKED_ACCESS", "PARTIAL", "CAPTURED", "ERROR", "EXCLUDED")
+            "BLOCKED_AUTH", "BLOCKED_INPUT", "BLOCKED_ACCESS", "PARTIAL", "CAPTURED", "ERROR", "EXCLUDED")
 FIELDS = ("id", "target", "site", "query", "start", "end", "status")
 ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 SENSITIVE = {"token", "access_token", "sid", "session", "password", "apikey", "api_key", "authorization"}
@@ -77,9 +77,9 @@ def artifact(root, raw, kind):
     h = hashlib.sha256()
     with p.open("rb") as f:
         header = f.read(8)
-        if kind == "png" and header != b"\x89PNG\r\n\x1a\n":
+        if kind in ("png", "blocker_png") and header != b"\x89PNG\r\n\x1a\n":
             raise ValueError("截图不是 PNG")
-        if kind != "png" and not header.startswith(b"%PDF-"):
+        if kind not in ("png", "blocker_png") and not header.startswith(b"%PDF-"):
             raise ValueError("PDF 文件格式不符")
         h.update(header)
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
@@ -130,7 +130,7 @@ def update(root, args):
         if new == "RUNNING" and old == "RUNNING":
             raise ValueError("已在执行，不重复启动")
         artifacts = []
-        for kind in ("pdf", "png", "original"):
+        for kind in ("pdf", "png", "original", "blocker_png"):
             raw = getattr(args, kind)
             if raw:
                 artifacts.append(artifact(root, raw, kind))
@@ -138,8 +138,13 @@ def update(root, args):
             raise ValueError("查询页、截图、原件不能重复引用同一文件")
         if new == "CAPTURED" and (not args.pdf or not args.png):
             raise ValueError("CAPTURED 必须包含真实查询 PDF 和 PNG；缺项标 PARTIAL")
-        if artifacts and new not in ("CAPTURED", "PARTIAL"):
-            raise ValueError("证据只允许登记为 CAPTURED 或 PARTIAL")
+        if new.startswith("BLOCKED_") or new == "ERROR":
+            if any(a["kind"] != "blocker_png" for a in artifacts):
+                raise ValueError("阻塞/失败仅可登记 --blocker-png，不得混入查询候选")
+        elif artifacts and (new not in ("CAPTURED", "PARTIAL") or any(a["kind"] == "blocker_png" for a in artifacts)):
+            raise ValueError("查询证据仅允许登记为 CAPTURED/PARTIAL，阻塞截图单独登记")
+        if new == "PARTIAL" and (not args.source or not args.at):
+            raise ValueError("PARTIAL 必须记录实际结果来源和带时区的观察时间；仅打开入口而无结果应标 ERROR/相应 BLOCKED")
         if artifacts or args.source or args.at:
             if not args.source or not args.at:
                 raise ValueError("源网址和实际采集时间必须同时记录")
@@ -156,7 +161,7 @@ def verify(root, data):
     problems = []
     total = 0
     for t in data["tasks"]:
-        for item in t.get("artifacts", []):
+        for item in t.get("artifacts", []) + [a for event in t.get("history", []) for a in event.get("artifacts", [])]:
             total += 1
             try:
                 fresh = artifact(root, item["path"], item["kind"])
@@ -203,7 +208,7 @@ def main():
             p.add_argument("--id", required=True)
             p.add_argument("--status", required=True, choices=STATUSES)
             p.add_argument("--note", required=True)
-            for name in ("source", "at", "pdf", "png", "original"):
+            for name in ("source", "at", "pdf", "png", "original", "blocker-png"):
                 p.add_argument("--" + name)
     a = parser.parse_args()
     try:
