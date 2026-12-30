@@ -1,2 +1,0 @@
-# Security
-This is a local-first agent skill. Never put client files, credentials, sensitive project manifests or browser cookies in a public repository. Do not send client data to an unapproved model or service. Only use authorized normal site access; stop at login, authentication or site access blocks and request human completion. Local evidence hash checks do not establish source authenticity. Please report security issues privately through GitHub's private vulnerability reporting where available; avoid including sensitive project data.

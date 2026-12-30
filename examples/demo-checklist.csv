@@ -1,4 +1,0 @@
-﻿id,target,site,query,start,end,status
-DEMO-01,示例公司（虚构）,https://example.org/,公告查询演示,2025-01-01,2026-12-30,PENDING
-DEMO-02,示例公司（虚构）,https://example.org/,登录交接演示,2025-01-01,2026-12-30,PENDING
-DEMO-03,示例公司（虚构）,https://example.org/,已排除项目演示,2025-01-01,2026-12-30,EXCLUDED
