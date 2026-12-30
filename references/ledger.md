@@ -32,3 +32,6 @@ verify 只复核已登记文件的哈希和文件存在性；不认证官方来�
 python -X utf8 $helper set --project "<项目目录>" --id T002 --status BLOCKED_CAPTCHA --note "实际看到验证弹窗，等待本人处理" --source "https://实际官方查询页" --at "2026-12-30T16:00:00+08:00" --blocker-png "证据/T002-blocker.png"
 ```
 BLOCKED_* 与 ERROR 可单独登记真实遮挡/登录/验证码截图，不会因此成为候选查询证据。恢复 RUNNING 时原阻塞记录进入 history；verify 同时复核历史证据文件哈希。工作台可以独立显示原始阻塞证据状态。
+
+## 实际官方 HTTP 结果
+只有从正常官方入口确实观察到的公开 HTTP 结果页，且仅登记公开证据来源时，才可将真实 `http://...` 地址传给 --source 并附 --public-http-source。它只记录来源和 HTTP_PUBLIC_OBSERVED 标记，不联网、不更改证书/代理/安全设置，不授权向HTTP提交个人/客户敏感信息。普通来源继续要求 HTTPS；不能将 HTTP 改写成实际上不存在的 HTTPS。

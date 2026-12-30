@@ -15,10 +15,10 @@ SENSITIVE = {"token", "access_token", "sid", "session", "password", "apikey", "a
 def now():
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
-def url(value):
+def url(value, *, public_http=False):
     u = urlsplit(value)
-    if u.scheme != "https" or not u.hostname or u.username or u.password:
-        raise ValueError("必须是真实 HTTPS URL，不含账号密码")
+    if u.scheme not in (("https", "http") if public_http else ("https",)) or not u.hostname or u.username or u.password:
+        raise ValueError("必须是真实 HTTPS URL；实际公开HTTP结果仅允许显式标记，不含账号密码")
     if any(k.lower() in SENSITIVE for k, _ in parse_qsl(u.query)):
         raise ValueError("URL 包含可能的凭据/会话参数，不得登记；请提供可追溯安全链接")
     return value
@@ -145,15 +145,19 @@ def update(root, args):
             raise ValueError("查询证据仅允许登记为 CAPTURED/PARTIAL，阻塞截图单独登记")
         if new == "PARTIAL" and (not args.source or not args.at):
             raise ValueError("PARTIAL 必须记录实际结果来源和带时区的观察时间；仅打开入口而无结果应标 ERROR/相应 BLOCKED")
+        if args.public_http_source and not args.source:
+            raise ValueError("--public-http-source 必须伴随实际源网址")
         if artifacts or args.source or args.at:
             if not args.source or not args.at:
                 raise ValueError("源网址和实际采集时间必须同时记录")
-            url(args.source)
+            url(args.source, public_http=args.public_http_source)
+            if args.public_http_source and urlsplit(args.source).scheme != "http":
+                raise ValueError("--public-http-source 仅用于实际观测 HTTP 结果")
             dt = datetime.fromisoformat(args.at)
             if dt.utcoffset() is None:
                 raise ValueError("实际采集时间必含时区")
-        t["history"].append({k: t.get(k) for k in ("status", "note", "source", "at", "artifacts")} | {"changed_at": now()})
-        t.update(status=new, note=args.note.strip(), source=args.source or "", at=args.at or "", artifacts=artifacts)
+        t["history"].append({k: t.get(k) for k in ("status", "note", "source", "at", "artifacts", "transport")} | {"changed_at": now()})
+        t.update(status=new, note=args.note.strip(), source=args.source or "", at=args.at or "", artifacts=artifacts, transport="HTTP_PUBLIC_OBSERVED" if args.public_http_source else ("HTTPS" if args.source else ""))
         data["updated_at"] = now()
         atomic(f, data)
 
@@ -187,11 +191,11 @@ def export_csv(root, data, target):
         return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) or value.startswith(("\t", "\r", "\n")) else value
     with path.open("x", encoding="utf-8-sig", newline="") as out:
         w = csv.writer(out)
-        w.writerow(["编号","主体","官网","查询词","开始日期","结束日期","状态","反馈","来源","采集时间","证据相对路径","证据SHA256","人工复核"])
+        w.writerow(["编号","主体","官网","查询词","开始日期","结束日期","状态","反馈","来源","采集时间","证据相对路径","证据SHA256","传输标记","人工复核"])
         for t in data["tasks"]:
             a=t.get("artifacts", [])
             w.writerow([safe(t.get(k)) for k in FIELDS] + [safe(t.get("note")),safe(t.get("source")),safe(t.get("at")),
-                       safe("; ".join(i["path"] for i in a)),safe("; ".join(i["sha256"] for i in a)),"待律师复核"])
+                       safe("; ".join(i["path"] for i in a)),safe("; ".join(i["sha256"] for i in a)),safe(t.get("transport")),"待律师复核"])
     return path
 
 def main():
@@ -208,6 +212,7 @@ def main():
             p.add_argument("--id", required=True)
             p.add_argument("--status", required=True, choices=STATUSES)
             p.add_argument("--note", required=True)
+            p.add_argument("--public-http-source", action="store_true", help="Record an actually observed public official HTTP result; never changes browser security.")
             for name in ("source", "at", "pdf", "png", "original", "blocker-png"):
                 p.add_argument("--" + name)
     a = parser.parse_args()

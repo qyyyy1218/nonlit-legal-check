@@ -108,5 +108,17 @@ class LedgerTest(unittest.TestCase):
         self.set("T02","BLOCKED_INPUT")
         self.assertEqual(self.task("T02")["status"],"BLOCKED_INPUT")
 
+    def test_public_http_is_explicit_and_preserved(self):
+        self.set("T03","RUNNING")
+        (self.root/"public.png").write_bytes(b"\x89PNG\r\n\x1a\nsynthetic")
+        flags=["--source","http://example.com/public","--at","2026-12-30T12:00:00+08:00","--png","public.png"]
+        self.set("T03","PARTIAL",*flags,ok=False)
+        self.set("T03","PARTIAL",*flags,"--public-http-source")
+        t=self.task("T03")
+        self.assertEqual(t["source"],"http://example.com/public")
+        self.assertEqual(t["transport"],"HTTP_PUBLIC_OBSERVED")
+        self.call("export","--output","summary.csv")
+        self.assertIn("HTTP_PUBLIC_OBSERVED",(self.root/"summary.csv").read_text(encoding="utf-8-sig"))
+
 if __name__=="__main__":unittest.main(verbosity=2)
 
