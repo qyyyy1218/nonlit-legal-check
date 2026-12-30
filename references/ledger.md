@@ -35,3 +35,5 @@ BLOCKED_* 与 ERROR 可单独登记真实遮挡/登录/验证码截图，不会�
 
 ## 实际官方 HTTP 结果
 只有从正常官方入口确实观察到的公开 HTTP 结果页，且仅登记公开证据来源时，才可将真实 `http://...` 地址传给 --source 并附 --public-http-source。它只记录来源和 HTTP_PUBLIC_OBSERVED 标记，不联网、不更改证书/代理/安全设置，不授权向HTTP提交个人/客户敏感信息。普通来源继续要求 HTTPS；不能将 HTTP 改写成实际上不存在的 HTTPS。
+
+官网附件格式：`--original` 允许真实 PDF、DOCX 或 XLSX（基本文件签名及Office内部类型检查）；不执行附件内代码。网页PDF和截图仍分开登记。按需用 `scripts/workpaper.py` 生成可直接打印的候选底稿，含证据链接、完整哈希和状态；任何完整性异常阻止导出。

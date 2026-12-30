@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nonlit-legal-check",
+  "version": "0.2.0",
+  "description": "Legal due diligence, evidence capture and review-ready workpapers.",
+  "author": {
+    "name": "qyyyy1218"
+  },
+  "repository": "https://github.com/qyyyy1218/nonlit-legal-check",
+  "license": "Apache-2.0",
+  "keywords": [
+    "legal",
+    "due-diligence"
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true
+    }
+  },
+  "interface": {
+    "displayName": "非诉网核助手",
+    "shortDescription": "律师网核、证据留痕与候选底稿",
+    "longDescription": "Run authorized public-source legal due diligence and export review-ready evidence, with explicit authentication handoffs.",
+    "developerName": "qyyyy1218",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "读取网核清单，确认核查范围后执行公开官网核查。",
+      "按真实核查结果整理证据和候选底稿。"
+    ],
+    "logo": "./assets/icon.svg",
+    "composerIcon": "./assets/icon.svg"
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Local, provider-neutral progress ledger. It never performs a web request."""
-import argparse, csv, hashlib, json, os, re, sys, tempfile
+import argparse, csv, hashlib, json, os, re, sys, tempfile, zipfile
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -79,8 +79,18 @@ def artifact(root, raw, kind):
         header = f.read(8)
         if kind in ("png", "blocker_png") and header != b"\x89PNG\r\n\x1a\n":
             raise ValueError("截图不是 PNG")
-        if kind not in ("png", "blocker_png") and not header.startswith(b"%PDF-"):
-            raise ValueError("PDF 文件格式不符")
+        if kind == "original" and p.suffix.lower() in (".docx", ".xlsx"):
+            if not header.startswith(b"PK"):
+                raise ValueError("官网附件不是有效 Office ZIP 文件")
+            try:
+                with zipfile.ZipFile(p) as z:
+                    expected="word/document.xml" if p.suffix.lower()==".docx" else "xl/workbook.xml"
+                    if "[Content_Types].xml" not in z.namelist() or expected not in z.namelist():
+                        raise ValueError("官网附件内容类型不符")
+            except zipfile.BadZipFile as exc:
+                raise ValueError("官网附件不是有效 Office ZIP 文件") from exc
+        elif kind not in ("png", "blocker_png") and not header.startswith(b"%PDF-"):
+            raise ValueError("PDF 文件格式不符；原件也可为 DOCX/XLSX")
         h.update(header)
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
