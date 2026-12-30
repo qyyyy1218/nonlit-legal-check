@@ -7,7 +7,7 @@
 ## DeepSeek Harness（优先）
 打开 插件 → 实验性插件 → 自定义插件索引 → 发现 → 添加索引源：
 https://raw.githubusercontent.com/qyyyy1218/nonlit-legal-check/main/marketplace/dsh/index.json
-刷新并选择“非诉网核助手”插件，点击安装并确认。它使用已安装的官方文件系统 Skill provider，单独注册本技能目录，不覆盖默认提供方，不自动装模型、浏览器或密钥。当前 marketplace 版本只声明 DSH 0.4.0-rc.1。安装后确认技能已加载；如果旧版没有索引入口，请按官方升级说明或下载 portable ZIP，解压将同名目录放入宿主实际技能目录。[官方插件市场](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.zh.md)
+刷新并选择“非诉网核助手”插件，点击安装并确认。它使用已安装的官方文件系统 Skill provider，单独注册本技能目录，不覆盖默认提供方，不自动装模型、浏览器或密钥。当前 marketplace 版本只声明 DSH 0.4.0-rc.1。索引指向单独的根级发行分支固定提交（避免 Windows 命令包装器截断 Git 子路径参数）。亦提供 [DSH npm 格式 TGZ](../dist/dsh-nonlit-legal-check-0.2.0.tgz) 供宿主公开支持的本地包安装途径使用；原生索引只接受 Git 或 npm 源。安装后确认技能已加载；如果旧版没有索引入口，请按官方升级说明或下载 portable ZIP，解压将同名目录放入宿主实际技能目录。[官方插件市场](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.zh.md)
 自建索引不等于官方默认市场收录；社区平台是否收录取决于其维护者。
 
 ## Codex（可选）
@@ -21,6 +21,6 @@ https://raw.githubusercontent.com/qyyyy1218/nonlit-legal-check/main/marketplace/
 
 ## 发布与验收说明（2026-12-30）
 - Codex 0.180.0-alpha.5.1：隔离 CODEX_HOME 实测添加仓库市场、安装插件、启用并由原生 skills/list 识别；未发模型请求。
-- DSH 0.4.0-rc.1：实测官方 patch 解析、独立 provider 及真实 Skill Registry 正文加载、索引和 Git 固定提交地址解析；原生市场远端下载和安装仍需在宿主中点击验收。
+- DSH 0.4.0-rc.1：实测官方 patch 解析、独立 provider 及真实 Skill Registry 正文加载、索引和 Git 固定提交地址解析；Windows 旧子路径 CLI 安装因命令参数截断失败，已改用根级发行包；完整远端安装另行验收。
 - WorkBuddy 5.14.2：ZIP 的19文件、CRC、8必填元数据、3+3双语示例、引用与Python语法均通过静态检查；同名安装的GUI导入在独立环境中尚未证实，不覆盖用户旧技能。
 - 官方 WorkBuddy/SkillHub 市场需本人进行开发者实名／人脸核验和平台审核；不接受密码、验证码或令牌聊天传输。DSH 社区市场投稿需遵守社区收录条件与维护者审核。

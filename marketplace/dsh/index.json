@@ -28,8 +28,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/qyyyy1218/nonlit-legal-check",
-            "commit": "d9119fecc7d91477e59ea2b5ff364702a1c62ea9",
-            "path": "packages/dsh"
+            "commit": "e4e09fa60f172948f647a7386d6e603d4961374b"
           },
           "engines": {
             "dsh": "0.4.0-rc.1"

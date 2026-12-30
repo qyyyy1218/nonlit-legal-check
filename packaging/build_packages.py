@@ -1,5 +1,5 @@
 """Build reproducible packages from an explicit allowlist, never project data."""
-import argparse,hashlib,json,zipfile
+import argparse,hashlib,json,zipfile,tarfile,gzip,io
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 VERSION="0.2.0"
@@ -52,6 +52,15 @@ def make_zip(path,entries,prefix=NAME+"/"):
         assert z.testzip() is None
         assert set(z.namelist())=={prefix+p for p in entries}
     return hashlib.sha256(path.read_bytes()).hexdigest()
+def make_dsh_tgz(path, entries):
+    with path.open("wb") as raw,gzip.GzipFile(fileobj=raw,mode="wb",filename="",mtime=0) as gz,tarfile.open(fileobj=gz,mode="w",format=tarfile.PAX_FORMAT) as out:
+        for rel,data in sorted(entries.items()):
+            entry=tarfile.TarInfo("package/"+rel);entry.size=len(data);entry.mode=0o644;entry.mtime=0
+            out.addfile(entry,io.BytesIO(data))
+    with tarfile.open(path,"r:gz") as tgz:
+        assert set(tgz.getnames())=={"package/"+p for p in entries}
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
 def main():
     a=argparse.ArgumentParser(description=__doc__);a.add_argument("--output",type=Path,default=ROOT);args=a.parse_args()
     base=args.output.resolve()
@@ -63,6 +72,10 @@ def main():
     for style in ("portable","workbuddy","skillhub"):
         file=f"nonlit-webcheck-agent-{style}-{VERSION}.zip"
         hashes[file]=make_zip(base/"dist"/file,contents(style)|legal)
+    dsh_meta={name:(ROOT/"packages/dsh"/name).read_bytes() for name in ("package.json","cordis.patch.yml","README.md","LICENSE","NOTICE")}
+    dsh_skill={"skills/"+NAME+"/"+name:data for name,data in core.items()}
+    dsh_file=f"dsh-nonlit-legal-check-{VERSION}.tgz"
+    hashes[dsh_file]=make_dsh_tgz(base/"dist"/dsh_file,dsh_meta|dsh_skill)
     (base/"dist"/"SHA256SUMS.txt").write_text("".join(f"{digest}  {file}\n" for file,digest in hashes.items()),encoding="ascii",newline="\n")
     print(json.dumps(hashes,indent=2))
 if __name__=="__main__":main()
