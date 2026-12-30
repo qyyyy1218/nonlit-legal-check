@@ -12,7 +12,7 @@
 | SkillHub 发布版 | [专版ZIP](https://github.com/qyyyy1218/nonlit-legal-check/raw/refs/heads/main/dist/nonlit-webcheck-agent-skillhub-0.2.0.zip) | 准备好市场所需元数据；待实名提交及审核 |
 [详细安装步骤、宿主版本及更新方式](docs/install.md) · [下载包 SHA-256](dist/SHA256SUMS.txt)
 
-本次发行验收：Codex 原生隔离安装、启用及 Skill 识别均通过；DSH 0.4.0-rc.1 官方 patch、Skill Registry 加载及市场索引解析已通过；WorkBuddy ZIP 完整性与市场元数据校验通过，尚未覆盖用户已有同名技能进行 GUI 导入。这里提供自建索引与本地导入，官方/社区默认市场另需审核。
+本次发行验收：Codex 原生隔离安装、启用及 Skill 识别均通过；DSH 0.4.0-rc.1 隔离 profile 已实测从 GitHub 远端下载安装、官方配置及 Skill Registry 加载，正文哈希匹配；WorkBuddy ZIP 完整性与市场元数据校验通过，尚未覆盖用户已有同名技能进行 GUI 导入。这里提供自建索引与本地导入，官方/社区默认市场另需审核。
 
 ## 能做什么
 | 功能 | 交付结果 |

@@ -21,6 +21,6 @@ https://raw.githubusercontent.com/qyyyy1218/nonlit-legal-check/main/marketplace/
 
 ## 发布与验收说明（2026-12-30）
 - Codex 0.180.0-alpha.5.1：隔离 CODEX_HOME 实测添加仓库市场、安装插件、启用并由原生 skills/list 识别；未发模型请求。
-- DSH 0.4.0-rc.1：实测官方 patch 解析、独立 provider 及真实 Skill Registry 正文加载、索引和 Git 固定提交地址解析；Windows 旧子路径 CLI 安装因命令参数截断失败，已改用根级发行包；完整远端安装另行验收。
+- DSH 0.4.0-rc.1：实测官方 patch 解析、独立 provider 及真实 Skill Registry 正文加载、索引和 Git 固定提交地址解析；Windows 旧子路径 CLI 安装因命令参数截断失败，已改用根级发行包。修正后官方原生 CLI 在全新隔离 profile 真实远端下载并安装 0.2.0，退出码0，配置 dump 及官方 Skill Registry 识别成功，SKILL.md 哈希与发布候选相同；市场 GUI 按钮未实点。
 - WorkBuddy 5.14.2：ZIP 的19文件、CRC、8必填元数据、3+3双语示例、引用与Python语法均通过静态检查；同名安装的GUI导入在独立环境中尚未证实，不覆盖用户旧技能。
 - 官方 WorkBuddy/SkillHub 市场需本人进行开发者实名／人脸核验和平台审核；不接受密码、验证码或令牌聊天传输。DSH 社区市场投稿需遵守社区收录条件与维护者审核。
