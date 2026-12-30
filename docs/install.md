@@ -18,3 +18,9 @@ https://raw.githubusercontent.com/qyyyy1218/nonlit-legal-check/main/marketplace/
 
 ## 安装后
 直接输入“用非诉网核助手核验这个已确认清单，保存原始证据并输出候选底稿”。先运行本地体检（python scripts/doctor.py --json）；清单、CSV台账和HTML候选底稿核心只需 Python 3.11+；PDF留痕可选安装 pypdf/reportlab。当前宿主已授权浏览器、正常登录、实际查询结果依站点分别验证。用户无需发送密码、验证码或API密钥。
+
+## 发布与验收说明（2026-12-30）
+- Codex 0.180.0-alpha.5.1：隔离 CODEX_HOME 实测添加仓库市场、安装插件、启用并由原生 skills/list 识别；未发模型请求。
+- DSH 0.4.0-rc.1：实测官方 patch 解析、独立 provider 及真实 Skill Registry 正文加载、索引和 Git 固定提交地址解析；原生市场远端下载和安装仍需在宿主中点击验收。
+- WorkBuddy 5.14.2：ZIP 的19文件、CRC、8必填元数据、3+3双语示例、引用与Python语法均通过静态检查；同名安装的GUI导入在独立环境中尚未证实，不覆盖用户旧技能。
+- 官方 WorkBuddy/SkillHub 市场需本人进行开发者实名／人脸核验和平台审核；不接受密码、验证码或令牌聊天传输。DSH 社区市场投稿需遵守社区收录条件与维护者审核。

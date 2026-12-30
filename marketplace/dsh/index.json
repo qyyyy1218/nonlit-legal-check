@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Nonlit Legal Check",
+    "zh": "非诉网核助手"
+  },
+  "plugins": [
+    {
+      "name": "dsh-nonlit-legal-check",
+      "title": {
+        "en": "Nonlit Legal Check",
+        "zh": "非诉网核助手"
+      },
+      "description": {
+        "en": "Legal due diligence workflow, evidence capture and printable candidate workpapers.",
+        "zh": "按清单查询、证据留痕、断点续跑和可打印候选底稿。"
+      },
+      "author": "qyyyy1218",
+      "homepage": "https://github.com/qyyyy1218/nonlit-legal-check#readme",
+      "repository": {
+        "url": "https://github.com/qyyyy1218/nonlit-legal-check",
+        "directory": "packages/dsh"
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1798646422,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/qyyyy1218/nonlit-legal-check",
+            "commit": "d9119fecc7d91477e59ea2b5ff364702a1c62ea9",
+            "path": "packages/dsh"
+          },
+          "engines": {
+            "dsh": "0.4.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
