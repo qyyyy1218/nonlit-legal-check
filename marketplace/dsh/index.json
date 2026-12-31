@@ -23,6 +23,18 @@
       },
       "versions": [
         {
+          "version": "0.2.1",
+          "publishTimestamp": 1798692080,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/qyyyy1218/nonlit-legal-check",
+            "commit": "281929ce083e7bf6d34dd1e70ffc4be29f7ff6a6"
+          },
+          "engines": {
+            "dsh": "0.4.0-rc.1"
+          }
+        },
+        {
           "version": "0.2.0",
           "publishTimestamp": 1798646422,
           "source": {

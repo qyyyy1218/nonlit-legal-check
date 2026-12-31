@@ -1,4 +1,4 @@
-874702ff58e20a0fc937dcba860c341cff9dc14e5ddf575290015a3e7afe5a5e  nonlit-webcheck-agent-portable-0.2.0.zip
-0d06a5ee4eb9cd5f7476f5d759d3b0d8e8087e6386cdedd86af84eafbea16697  nonlit-webcheck-agent-workbuddy-0.2.0.zip
-00ac8d95b7ce6c3798ec76e04ed22c61dd263a14be975301e8b61d289b4444d0  nonlit-webcheck-agent-skillhub-0.2.0.zip
-04c233fc48bc6ab9dffdc93447b5f2f7664d5230aacb7f701903076e07db9820  dsh-nonlit-legal-check-0.2.0.tgz
+50425198dc2f8c425a742ce996f11e04ef6eb6fa8ec19916b227b0cf18798b6f  nonlit-webcheck-agent-portable-0.2.1.zip
+5660b183bb4b9def093edcd80f2bc31456be8df3248f91ab06466a110df7389a  nonlit-webcheck-agent-workbuddy-0.2.1.zip
+7466366bc4ceb3d0cfc37a1201836acf841d286e9e33cc9f5d4fe8ec0cb1130f  nonlit-webcheck-agent-skillhub-0.2.1.zip
+3fff8af749086987ab156a98bfdc0b3f4e24aa44afb9dfa498468a07138aa1e8  dsh-nonlit-legal-check-0.2.1.tgz

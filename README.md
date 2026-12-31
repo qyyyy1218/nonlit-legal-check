@@ -2,17 +2,19 @@
 **让现有 AI Agent 帮你把网核表变成可核查、可恢复、可打印的证据底稿。**
 面向 IPO、再融资、并购、股权激励及一般公司非诉业务。安装技能后直接委托任务，无需另外打开工作台。
 
-## 下载安装（v0.2.0）
+## 下载安装（v0.2.1）
 | 宿主 | 安装入口 | 当前方式 |
 |---|---|---|
 | **DeepSeek Harness** | [市场索引](https://raw.githubusercontent.com/qyyyy1218/nonlit-legal-check/main/marketplace/dsh/index.json) | 添加一次自定义插件索引，随后在市场卡片点击安装 |
-| **WorkBuddy** | [直接下载 WorkBuddy ZIP](https://github.com/qyyyy1218/nonlit-legal-check/raw/refs/heads/main/dist/nonlit-webcheck-agent-workbuddy-0.2.0.zip) | 技能 → 添加技能 → 上传技能，选 ZIP 自动导入 |
+| **WorkBuddy** | [直接下载 WorkBuddy ZIP](https://github.com/qyyyy1218/nonlit-legal-check/raw/refs/heads/main/dist/nonlit-webcheck-agent-workbuddy-0.2.1.zip) | 技能 → 添加技能 → 上传技能，选 ZIP 自动导入 |
 | **Codex** | [仓库插件市场](.agents/plugins/marketplace.json) | 添加仓库市场，选择插件安装；CLI命令见安装说明 |
-| 其他支持 Agent Skills 的宿主 | [通用 ZIP](https://github.com/qyyyy1218/nonlit-legal-check/raw/refs/heads/main/dist/nonlit-webcheck-agent-portable-0.2.0.zip) | 解压并导入 Skill 目录 |
-| SkillHub 发布版 | [专版ZIP](https://github.com/qyyyy1218/nonlit-legal-check/raw/refs/heads/main/dist/nonlit-webcheck-agent-skillhub-0.2.0.zip) | 准备好市场所需元数据；待实名提交及审核 |
+| 其他支持 Agent Skills 的宿主 | [通用 ZIP](https://github.com/qyyyy1218/nonlit-legal-check/raw/refs/heads/main/dist/nonlit-webcheck-agent-portable-0.2.1.zip) | 解压并导入 Skill 目录 |
+| SkillHub 发布版 | [专版ZIP](https://github.com/qyyyy1218/nonlit-legal-check/raw/refs/heads/main/dist/nonlit-webcheck-agent-skillhub-0.2.1.zip) | 准备好市场所需元数据；待实名提交及审核 |
 [详细安装步骤、宿主版本及更新方式](docs/install.md) · [下载包 SHA-256](dist/SHA256SUMS.txt)
 
-本次发行验收：Codex 原生隔离安装、启用及 Skill 识别均通过；DSH 0.4.0-rc.1 隔离 profile 已实测从 GitHub 远端下载安装、官方配置及 Skill Registry 加载，正文哈希匹配；WorkBuddy ZIP 完整性与市场元数据校验通过，尚未覆盖用户已有同名技能进行 GUI 导入。这里提供自建索引与本地导入，官方/社区默认市场另需审核。
+0.2.0 既有宿主安装验收：Codex 原生隔离安装、启用及 Skill 识别均通过；DSH 0.4.0-rc.1 隔离 profile 已实测从 GitHub 远端下载安装、官方配置及 Skill Registry 加载，正文哈希匹配；WorkBuddy ZIP 完整性与市场元数据校验通过，尚未覆盖用户已有同名技能进行 GUI 导入。这里提供自建索引与本地导入，官方/社区默认市场另需审核。
+
+**0.2.1 新增：** 中国政府采购网严重违法失信名单操作卡与真实正反例兼容性。Dot + Edge 实测通过企业全称/信用代码查询、详情及明确零结果；完整PDF/PNG取证与三宿主独立站点测试待验证。
 
 ## 能做什么
 | 功能 | 交付结果 |

@@ -2,7 +2,7 @@
 import argparse,hashlib,json,zipfile,tarfile,gzip,io
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-VERSION="0.2.0"
+VERSION="0.2.1"
 NAME="nonlit-webcheck-agent"
 DISPLAY="非诉网核助手"
 EN="Nonlit Legal Check"
