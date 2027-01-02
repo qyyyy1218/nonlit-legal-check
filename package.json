@@ -1,6 +1,6 @@
 {
   "name": "dsh-nonlit-legal-check",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Legal due diligence workflow and evidence management skills.",
   "type": "module",
   "license": "Apache-2.0",
@@ -8,7 +8,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/qyyyy1218/nonlit-legal-check.git",
-    "directory": "packages/dsh"
+    "directory": "marketplace/dsh"
   },
   "engines": {
     "dsh": "0.4.0-rc.1"
