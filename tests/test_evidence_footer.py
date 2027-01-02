@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib, importlib.util, subprocess, sys, tempfile, unittest
 
 HAS_PDF = importlib.util.find_spec("pypdf") is not None and importlib.util.find_spec("reportlab") is not None
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/evidence_footer.py"
+SCRIPT = (Path(__file__).resolve().parents[1] / "skills/nonlit-webcheck-agent") / "scripts/evidence_footer.py"
 
 @unittest.skipUnless(HAS_PDF, "Optional pypdf and reportlab not installed")
 class EvidenceFooterTests(unittest.TestCase):

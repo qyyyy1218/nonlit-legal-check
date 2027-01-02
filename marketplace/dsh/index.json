@@ -19,9 +19,21 @@
       "homepage": "https://github.com/qyyyy1218/nonlit-legal-check#readme",
       "repository": {
         "url": "https://github.com/qyyyy1218/nonlit-legal-check",
-        "directory": "packages/dsh"
+        "directory": "marketplace/dsh"
       },
       "versions": [
+        {
+          "version": "0.2.2",
+          "publishTimestamp": 1798905203,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/qyyyy1218/nonlit-legal-check",
+            "commit": "38002d9fff6a434c78ded0ad6f7599fa6aa55143"
+          },
+          "engines": {
+            "dsh": "0.4.0-rc.1"
+          }
+        },
         {
           "version": "0.2.1",
           "publishTimestamp": 1798692080,

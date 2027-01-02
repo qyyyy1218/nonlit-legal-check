@@ -1,7 +1,7 @@
 import csv, json, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from datetime import datetime
-HERE=Path(__file__).resolve().parents[1]
+HERE=(Path(__file__).resolve().parents[1] / "skills/nonlit-webcheck-agent")
 LEDGER=HERE/"scripts/ledger.py"
 PY=sys.executable
 
@@ -121,4 +121,3 @@ class LedgerTest(unittest.TestCase):
         self.assertIn("HTTP_PUBLIC_OBSERVED",(self.root/"summary.csv").read_text(encoding="utf-8-sig"))
 
 if __name__=="__main__":unittest.main(verbosity=2)
-

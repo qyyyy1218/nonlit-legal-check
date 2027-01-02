@@ -1,6 +1,6 @@
 import argparse,csv,tempfile,unittest,sys,zipfile
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+sys.path.insert(0,str((Path(__file__).resolve().parents[1] / "skills/nonlit-webcheck-agent")/"scripts"))
 import ledger,workpaper
 
 class WorkpaperTest(unittest.TestCase):
